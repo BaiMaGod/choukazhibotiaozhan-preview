@@ -115,19 +115,34 @@ body:has(.shell[data-screen="live"]) > .prism-flight { z-index: 4; }
     min-height: 32px; padding: 0 2px; color: #f4d28b;
     border: 0; background: none; font-weight: 550; white-space: nowrap; text-shadow: 0 1px 3px #291412;
 }
-.candidate-arrows { display: flex; gap: 4px; }
-.candidate-arrows button {
-    display: grid; place-items: center; min-width: 26px; min-height: 32px; padding: 0;
-    border: 1px solid #dba677; border-radius: 8px; background: #462a26ed; color: #ffe4a4;
-    font-size: 1.6em; line-height: 1;
+.candidate-arrows {
+    --arrow-art-size: clamp(31px, calc(var(--u) * 7.5), 60px);
+    display: flex; gap: 2px; flex: none;
 }
-.candidate-arrows button:disabled { opacity: .45; }
+.candidate-arrows button {
+    display: grid; place-items: center; width: max(44px, var(--arrow-art-size)); height: max(44px, var(--arrow-art-size));
+    padding: 0; background: none; border: 0; border-radius: 50%;
+}
+.candidate-arrows button::before {
+    content: ""; width: var(--arrow-art-size); aspect-ratio: 1;
+    background: url('./assets/ui/live-orders/carousel-arrow.webp') center / contain no-repeat;
+    filter: drop-shadow(0 2px 3px #231015a6);
+}
+#candidate-prev::before { transform: scaleX(-1); }
+.candidate-arrows button:disabled { opacity: .42; }
+.candidate-arrows button:focus-visible { outline: 2px solid #ffedc3; outline-offset: -3px; }
+@media (hover: hover) {
+    .candidate-arrows button:hover:not(:disabled)::before { filter: brightness(1.17) drop-shadow(0 2px 3px #231015a6); }
+}
 #candidate-message { margin: 0 0 5px; color: #ffdfb4; line-height: 1.25; text-shadow: 0 1px 3px #291412; }
 #candidate-list {
     display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 2 * var(--candidate-gap)) / 3);
     column-gap: var(--candidate-gap); padding: 5px 1px 4px; min-width: 0;
     overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
+    touch-action: pan-x pinch-zoom; user-select: none;
 }
+#candidate-list[data-dragging] { scroll-snap-type: none; }
+#candidate-list[data-dragging] .candidate-card { cursor: grabbing; }
 #candidate-list > article { display: flex; min-width: 0; scroll-snap-align: start; }
 .candidate-card {
     --skin: url('./assets/ui/live-orders/frame-pearl-finish.webp');

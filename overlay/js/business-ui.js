@@ -278,6 +278,7 @@ function candidateMetric(label, amount, icon, unit) {
 function candidateCard(order, available) {
     const row = document.createElement("article");
     row.dataset.order = order.id;
+    row.dataset.available = String(available);
     const face = document.createElement("button");
     face.type = "button";
     face.className = "candidate-card";
@@ -366,6 +367,56 @@ function showCandidateRisk(order, profile) {
     dialog.showModal();
     document.dispatchEvent(new Event("game:modalchange"));
 }
+function updateCandidateArrows(list, previous, next) {
+    previous.disabled = list.scrollLeft < 2;
+    next.disabled = list.scrollLeft + list.clientWidth >= list.scrollWidth - 2;
+}
+function installCandidateScrolling(list, previous, next) {
+    const behavior = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+    previous.onclick = () => list.scrollBy({ left: -list.clientWidth, behavior: behavior() });
+    next.onclick = () => list.scrollBy({ left: list.clientWidth, behavior: behavior() });
+    list.onscroll = () => updateCandidateArrows(list, previous, next);
+    if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(() => updateCandidateArrows(list, previous, next)).observe(list);
+    }
+    // Touch uses native scrolling and momentum. A mouse can drag the same row.
+    let drag;
+    list.ondragstart = event => event.preventDefault();
+    list.onpointerdown = event => {
+        if (event.pointerType === "mouse" && event.button === 0 && list.scrollWidth > list.clientWidth + 2) {
+            drag = { pointerId: event.pointerId, startX: event.clientX, left: list.scrollLeft };
+        }
+    };
+    list.onpointermove = event => {
+        if (!drag || drag.pointerId !== event.pointerId || !(event.buttons & 1))
+            return;
+        const distance = event.clientX - drag.startX;
+        if (!list.hasAttribute("data-dragging")) {
+            if (Math.abs(distance) < 7)
+                return;
+            list.setPointerCapture(event.pointerId);
+            list.setAttribute("data-dragging", "");
+        }
+        list.scrollLeft = drag.left - distance;
+    };
+    const finishDrag = (event) => {
+        if (drag?.pointerId !== event.pointerId)
+            return;
+        drag = undefined;
+        if (!list.hasAttribute("data-dragging"))
+            return;
+        const [first, second] = Array.from(list.children);
+        const pitch = second && second.offsetLeft - first.offsetLeft;
+        if (pitch)
+            list.scrollTo({ left: Math.round(list.scrollLeft / pitch) * pitch, behavior: behavior() });
+        list.removeAttribute("data-dragging");
+    };
+    list.onpointerup = list.onpointercancel = list.onlostpointercapture = finishDrag;
+    list.onpointerleave = event => {
+        if (!list.hasPointerCapture(event.pointerId))
+            finishDrag(event);
+    };
+}
 export function renderCandidates(profile, busy, send) {
     const { live } = profile;
     const panel = element("candidate-panel");
@@ -377,9 +428,10 @@ export function renderCandidates(profile, busy, send) {
     const list = element("candidate-list");
     const sameLive = candidateLiveId === live.id;
     const left = sameLive ? list.scrollLeft : 0;
-    const restoreFocus = list.contains(document.activeElement);
-    const oldIndex = Array.from(list.children).findIndex(row => row.dataset.order === selectedCandidate);
-    const orders = live.candidates;
+    const focused = document.activeElement?.closest("article[data-order]");
+    const previousRows = Array.from(list.children);
+    const oldIndex = previousRows.findIndex(row => row.dataset.order === selectedCandidate);
+    const orders = [...live.candidates].sort((a, b) => (a.challenge?.band ?? 0) - (b.challenge?.band ?? 0));
     const kept = sameLive && orders.find(order => order.id === selectedCandidate);
     const firstAvailable = orders.find(order => availableStock(profile, order.themeId) >= order.quantity);
     const selected = kept || (sameLive && oldIndex >= 0 ? orders[Math.min(oldIndex, orders.length - 1)] : firstAvailable || orders[0]);
@@ -397,7 +449,11 @@ export function renderCandidates(profile, busy, send) {
     const accept = element("candidate-accept");
     const remove = element("candidate-remove");
     const risk = element("candidate-risk");
-    const rows = orders.map(order => candidateCard(order, availableStock(profile, order.themeId)));
+    const rows = orders.map(order => {
+        const available = availableStock(profile, order.themeId);
+        const row = previousRows.find(item => item.dataset.order === order.id);
+        return row?.dataset.available === String(available) ? row : candidateCard(order, available);
+    });
     function select(order) {
         selectedCandidate = order?.id;
         for (const row of rows)
@@ -426,30 +482,27 @@ export function renderCandidates(profile, busy, send) {
     for (const [index, row] of rows.entries()) {
         row.firstElementChild.onclick = () => select(orders[index]);
     }
-    list.replaceChildren(...rows);
-    list.scrollLeft = left;
+    const changed = rows.length !== previousRows.length || rows.some((row, index) => row !== previousRows[index]);
+    if (changed)
+        list.replaceChildren(...rows);
     list.hidden = orders.length === 0;
+    if (changed || !sameLive)
+        list.scrollLeft = left;
     select(selected);
     const chosen = rows.find(row => row.dataset.order === selectedCandidate)?.firstElementChild;
-    if (restoreFocus)
-        chosen?.focus({ preventScroll: true });
+    if (changed && focused && previousRows.includes(focused)) {
+        const retained = rows.find(row => row.dataset.order === focused.dataset.order);
+        const target = retained?.querySelector("button") ?? chosen;
+        target?.focus({ preventScroll: true });
+    }
     if (!kept && chosen && list.clientWidth)
         chosen.scrollIntoView({ block: "nearest", inline: "nearest" });
     const previous = element("candidate-prev");
     const next = element("candidate-next");
     previous.parentElement.hidden = orders.length <= 3;
-    const updateArrows = () => {
-        previous.disabled = list.scrollLeft < 2;
-        next.disabled = list.scrollLeft + list.clientWidth >= list.scrollWidth - 2;
-    };
-    const step = (direction) => list.scrollBy({
-        left: direction * list.clientWidth,
-        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-    });
-    previous.onclick = () => step(-1);
-    next.onclick = () => step(1);
-    list.onscroll = updateArrows;
-    requestAnimationFrame(updateArrows);
+    if (!list.onscroll)
+        installCandidateScrolling(list, previous, next);
+    updateCandidateArrows(list, previous, next);
 }
 function totalAvailableMessage(profile, count) {
     if (rules.themes.every(theme => profile.stock[theme.id] === 0))
