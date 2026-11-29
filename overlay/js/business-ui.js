@@ -431,7 +431,7 @@ export function renderCandidates(profile, busy, send) {
     const focused = document.activeElement?.closest("article[data-order]");
     const previousRows = Array.from(list.children);
     const oldIndex = previousRows.findIndex(row => row.dataset.order === selectedCandidate);
-    const orders = [...live.candidates].sort((a, b) => (a.challenge?.band ?? 0) - (b.challenge?.band ?? 0));
+    const orders = [...live.candidates].sort((a, b) => (b.challenge?.band ?? 0) - (a.challenge?.band ?? 0));
     const kept = sameLive && orders.find(order => order.id === selectedCandidate);
     const firstAvailable = orders.find(order => availableStock(profile, order.themeId) >= order.quantity);
     const selected = kept || (sameLive && oldIndex >= 0 ? orders[Math.min(oldIndex, orders.length - 1)] : firstAvailable || orders[0]);
