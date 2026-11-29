@@ -48,6 +48,7 @@ export function installLiveDrawer(shell, onModalChange) {
             marker.replaceWith(panel);
         moved = [];
         content.replaceChildren();
+        document.querySelector('#live-interactions [aria-controls="live-activity"]')?.click();
     }
     dialog.addEventListener("close", () => {
         // A queued close from the previous opening must not empty a reopened drawer.
@@ -88,7 +89,15 @@ export function installLiveDrawer(shell, onModalChange) {
         content.scrollTop = 0;
         onModalChange();
     }
-    const orders = () => open("订单与账单", ["lesson", "business-live", "receipt", "candidate-panel"]);
+    const orders = () => {
+        const interaction = document.getElementById("live-interactions");
+        open("订单与账单", ["lesson", "business-live", "receipt", "candidate-panel", ...(interaction ? ["live-interactions"] : [])]);
+        if (interaction)
+            interaction.querySelector('[aria-controls="live-data"]')?.click();
+    };
+    const context = document.getElementById("live-order-context");
+    if (context)
+        context.onclick = orders;
     for (const id of ["lesson", "business-live"]) {
         const button = document.createElement("button");
         button.type = "button";

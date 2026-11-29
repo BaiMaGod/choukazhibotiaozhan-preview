@@ -127,7 +127,6 @@ dialog p:not(.kicker) { font-size: 13px; line-height: 1.55; }
 }
 
 @media (max-height: 720px) {
-    .shell:has(#lesson:not([hidden])) .masthead { padding-bottom: 9px; }
     #lesson:not([hidden]) { padding: 7px 9px; }
     #lesson > p:not(.kicker) { margin-top: 2px; font-size: 11px; }
     #lesson:not([hidden]) ~ #pack-table {

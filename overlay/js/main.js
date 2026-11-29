@@ -70,6 +70,7 @@ function showScreen(screen) {
     element("live-pack-overview").hidden = screen !== "live";
     element("live-auto-anchor").hidden = screen !== "live";
     element("live-end").hidden = screen !== "live";
+    element("live-ledger").hidden = screen !== "live";
     element("pack-table").toggleAttribute("data-live-size", screen === "live");
     if (screen !== "live")
         setLiveWaiting(false);
@@ -77,16 +78,13 @@ function showScreen(screen) {
 function setLiveWaiting(waiting) {
     const wasWaiting = shell.hasAttribute("data-live-waiting");
     shell.toggleAttribute("data-live-waiting", waiting);
-    element("live-ledger").hidden = !waiting;
+    element("live-order-context").hidden = shell.dataset.screen !== "live" || waiting;
     const activity = element("live-activity");
-    const panel = waiting ? element("live-waiting-chat") : element("live-interactions");
+    const panel = element("live-waiting-chat");
     if (activity.parentElement !== panel) {
-        if (waiting)
-            panel.append(activity);
-        else
-            element("live-moments").before(activity);
+        panel.append(activity);
     }
-    if (waiting && !wasWaiting)
+    if (!element("live-detail-dialog").open || (waiting && !wasWaiting))
         selectLiveInteraction(liveInteractionTabs[0]);
 }
 const primary = element("primary");
@@ -462,6 +460,8 @@ function renderTeaching() {
     const live = view.phase === "live";
     const summary = view.phase === "summary";
     showScreen(summary ? "summary" : live ? "live" : "home");
+    if (live)
+        setLiveWaiting(false);
     for (const id of ["open-shop", "open-talents", "open-collection", "open-free", "open-check-in", "open-daily", "open-benefits"]) {
         element(id).disabled = true;
     }
@@ -480,7 +480,7 @@ function renderTeaching() {
         ]);
         renderLiveStock({ [rules.starter.id]: view.inventory }, () => view.reserved);
         renderLiveEnd(!view.shipment);
-        renderLivePackOverview(rules.starter.id, `${view.completed} / ${teachingRarities.length} 包已结算`, view.completed, teachingRarities.length);
+        renderLivePackOverview(rules.starter.id, `${view.completed} / ${teachingRarities.length} 包已结算`, view.completed, teachingRarities.length, `SSR+ ${view.mainReached ? "已达成" : "待达成"}`);
         const progress = element("lesson-pack-progress");
         progress.max = teachingRarities.length;
         progress.value = view.completed;
@@ -575,7 +575,7 @@ function renderTeaching() {
     }
     refreshPlayControls();
 }
-function renderLivePackOverview(themeId, progress, completed = 0, total = 0) {
+function renderLivePackOverview(themeId, progress, completed = 0, total = 0, objective = "") {
     const image = element("live-pack-art");
     const url = themeId && rules.art.packs[themeId];
     image.hidden = !url;
@@ -592,6 +592,8 @@ function renderLivePackOverview(themeId, progress, completed = 0, total = 0) {
     meter.hidden = total <= 0;
     meter.max = Math.max(1, total);
     meter.value = completed;
+    element("live-order-context-title").textContent = `当前订单 · ${themeName}`;
+    element("live-order-context-progress").textContent = [progress, objective].filter(Boolean).join(" · ");
 }
 function renderLiveEnd(taskActive) {
     const end = element("live-end");
@@ -1633,7 +1635,7 @@ function renderBusiness(profile) {
             renderLiveStock(profile.stock, themeId => profile.stock[themeId] - availableStock(profile, themeId));
             renderLiveEnd(!!task);
             renderLivePackOverview(task?.order.themeId, task ? `${task.completed} / ${task.order.quantity} 包已结算`
-                : `本场库存 ${totalStock(profile.stock)} 包`, task?.completed, task?.order.quantity);
+                : `本场库存 ${totalStock(profile.stock)} 包`, task?.completed, task?.order.quantity, orderReward.textContent ?? "");
         }
         element("business-stats").textContent = `已接 ${accepted} 单 · 待发货 ${pending} 金币 · 已到账 ${live.saleGold} 金币`;
         const labels = { cards: "卡牌热度", interaction: "互动热度", gifts: "礼物热度", combo: "整包组合", recommendation: "热门推荐", removal: "红包评论", legacy: "历史累计" };
