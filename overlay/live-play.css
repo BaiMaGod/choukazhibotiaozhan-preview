@@ -22,9 +22,15 @@
 body:has(.shell[data-screen="live"]) > .prism-flight { z-index: 4; }
 .shell[data-screen="live"] > .action-bar { position: relative; z-index: 6; grid-row: 4; grid-column: 1; grid-template-columns: minmax(0,1fr) 27%; }
 .shell[data-screen="live"] > .action-bar #live-pack-overview { display: none; }
-.shell[data-screen="live"] #primary { white-space: nowrap; font-size: max(13px,calc(var(--u) * 3.8)); }
+.shell[data-screen="live"] #primary {
+    grid-area: 1 / 1; justify-self: center;
+    width: min(100%,max(150px,calc(var(--u) * 46))); height: auto; min-height: 44px;
+    aspect-ratio: 1305 / 358; background-size: contain;
+    padding-inline: calc(var(--u) * 9) 0;
+    white-space: nowrap; font-size: max(13px,calc(var(--u) * 3.8));
+}
 .shell[data-screen="live"] #live-auto-anchor button { line-height: 1.12; }
-.shell[data-screen="live"] #live-auto-anchor { display: grid; align-content: center; gap: 3px; }
+.shell[data-screen="live"] #live-auto-anchor { grid-area: 1 / 2; display: grid; align-content: center; gap: 3px; }
 .shell[data-screen="live"] #live-auto-anchor:has(#skip:not([hidden])) button { min-height: 28px; }
 .shell[data-screen="live"] #live-auto-anchor:has(#skip:not([hidden])) #auto-pack { display: none; }
 .shell[data-screen="live"] #live-auto-anchor #skip {
@@ -266,6 +272,7 @@ body:has(.shell[data-screen="live"]) > .prism-flight { z-index: 4; }
     --live-avatar: calc(var(--u) * 8.1);
     --live-meter-height: clamp(20px,calc(var(--u) * 5.15),49px);
     --live-stat-size: clamp(10px,calc(var(--u) * 2.6),24px);
+    --live-stat-icon-size: calc(var(--live-stat-size) * 1.28);
     grid-template-columns: 33% 40% 15%;
     align-items: center; justify-content: space-between; column-gap: 0;
     padding: calc(var(--u) * 2.05) 2% 0;
@@ -315,7 +322,7 @@ body:has(.shell[data-screen="live"]) > .prism-flight { z-index: 4; }
 #live-player-assets dd { overflow: hidden; text-overflow: ellipsis; font: inherit; font-weight: 730; }
 #live-player-assets dt::before,
 .live-session-stat dt::before {
-    content: ""; display: block; flex: none; inline-size: var(--live-stat-size); aspect-ratio: 1;
+    content: ""; display: block; flex: none; inline-size: var(--live-stat-icon-size); aspect-ratio: 1;
     background: var(--stat-icon) center / contain no-repeat;
 }
 #live-player-assets #profile-coins { --stat-icon: url('./assets/ui/summary-metric-coins-v2.webp'); }
