@@ -851,10 +851,10 @@ function showStartConfirm(stock, note) {
     element("prep-inventory").replaceChildren(...tiles);
     const total = Object.values(stock).reduce((sum, count) => sum + count, 0);
     element("prep-count").textContent = `${total} 包`;
-    element("prep-stamina").textContent = `消耗 ${rules.stamina.spend} 点`;
-    element("start-stock").textContent = total ? "开播后可按订单与挑战拆包。" : "当前无库存，确认仍将消耗体力。";
+    element("prep-stamina").textContent = total ? `消耗 ${rules.stamina.spend} 点` : "不扣体力";
+    element("start-stock").textContent = total ? "开播后可按订单与挑战拆包。" : "库存为 0 包，请先到卡包商店进货。";
     element("start-rules").textContent = note;
-    element("confirm-start").disabled = teaching.stamina.current < rules.stamina.spend;
+    element("confirm-start").disabled = !total || teaching.stamina.current < rules.stamina.spend;
     installPageHud(startConfirm, showSettings);
     startConfirm.showModal();
     startConfirm.scrollTop = 0;

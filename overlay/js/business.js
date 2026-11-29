@@ -284,7 +284,7 @@ export function applyBusiness(state, action, now) {
         return save({ ...profile, wallet: profile.wallet - cost, stock: { ...profile.stock, [theme.id]: profile.stock[theme.id] + action.quantity } });
     }
     if (action.type === "start-live") {
-        if (live || !action.id || state.stamina.current < rules.stamina.spend ||
+        if (live || !action.id || !totalStock(profile.stock) || state.stamina.current < rules.stamina.spend ||
             !isUnsigned(action.seed, 0xffffffff))
             return state;
         const created = newLive(action.id, profile.stock, profile.fans);
