@@ -14,7 +14,7 @@
   <script defer src="./libs/laya.webgl_2D.js"></script>
   <script src="./libs/gsap.min.js"></script>
   <script type="importmap">{"imports":{"./js/pack-fx/controller.js":"./js/pack-fx/controller.js?v=show-v3","./js/pack-fx/rarity-effects.js":"./js/pack-fx/rarity-effects.js?v=show-v3","./js/pack-fx/reveal-show.js":"./js/pack-fx/reveal-show.js?v=show-v3","./js/vendor/react-cards-opening/effects.js":"./js/vendor/react-cards-opening/effects.js?v=show-v3"}}</script>
-  <script type="module" src="./js/main.js?v=ui-20261128-order-fit"></script>
+  <script type="module" src="./js/main.js?v=ui-20261129-backpack"></script>
   <link rel="stylesheet" href="./talents.css">
   <link rel="stylesheet" href="./pack-fx.css">
   <link rel="stylesheet" href="./rarity-effects.css?v=show-v3">
@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="./live-elements.css?v=live-r7">
   <link rel="stylesheet" href="./interface-polish.css?v=20261126-r7">
   <link rel="stylesheet" href="./live-play.css?v=20261129-compact-header">
+  <link rel="stylesheet" href="./backpack.css?v=20261129-v1">
 </head>
 <body>
   <main class="shell">
@@ -213,18 +214,24 @@
         <p>金币可在下播后的卡包商店购买卡包；粉丝可解锁卡包与天赋。</p>
       </section>
       <section id="live-item-info" class="panel live-room-detail" aria-label="持有道具">
-        <h2>持有道具 <small id="live-item-total"></small></h2>
-        <p id="live-item-empty">本场暂无可用道具。</p>
-        <ul id="live-item-list"></ul>
+        <div class="backpack-section-heading"><h3>我的道具</h3><span id="live-item-total"></span></div>
+        <div id="live-item-empty" class="backpack-empty">
+          <img src="./assets/ui/backpack-v1/empty-items.webp" alt="白猫趴在空道具袋上" width="160" height="160">
+          <strong>好运还在路上</strong><p>拆出 SR 及以上卡牌，有机会获得道具券。<br>获得后会收进这里，留给本场关键的一包。</p>
+        </div>
+        <ul id="live-item-list" class="backpack-item-grid" aria-label="持有道具列表"></ul>
+        <div id="live-item-detail" class="backpack-item-detail" hidden></div>
         <section id="live-active-buffs" hidden>
-          <h3>本场增益</h3>
+          <div class="backpack-section-heading"><h3>本场增益</h3><small>本场直播有效</small></div>
           <ul id="live-buff-list"></ul>
         </section>
-        <button id="live-odds" class="quiet" type="button">查看概率</button>
+        <button id="live-odds" class="quiet backpack-odds" type="button">查看当前抽卡概率 <span aria-hidden="true">›</span></button>
       </section>
       <section id="live-stock-info" class="panel live-room-detail" aria-label="本场库存">
-        <p>可接库存可以用于下一单。预留卡包在撕开时才扣除。</p>
-        <ul id="live-stock-list"></ul>
+        <div id="live-stock-summary" class="backpack-stock-summary" aria-label="库存汇总"></div>
+        <ul id="live-stock-list" class="backpack-stock-grid" aria-label="卡包库存列表"></ul>
+        <div id="live-stock-empty" class="backpack-empty" hidden><img src="./assets/ui/backpack-v1/empty-stock.webp" alt="空的卡包收纳箱" width="150" height="150"><strong>卡包都拆完啦</strong><p>结束直播后，去卡包商店补充库存吧。</p></div>
+        <p class="backpack-footnote">预留卡包属于当前订单，撕开时才扣除。</p>
       </section>
       <section id="live-gift-info" class="panel live-room-detail" aria-label="礼物明细">
         <p id="live-gift-totals"></p>
@@ -396,6 +403,7 @@
   </main>
 </body>
 </html>
+
 
 
 

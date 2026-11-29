@@ -1,5 +1,5 @@
 {
-  "source_commit": "3e89a5441f8cd4d57be75419096dbecab91c27d0",
+  "source_commit": "9efb78e2f91414f123e94e009cfdddc556b3381c",
   "files": {
     "PRISM-LICENSE.txt": "03fbba168057f4c3a78945985d0e62fa701e6056c486b668a721abf7f6658b64",
     "CARD-PACK-ANIMATIONS-LICENSE.txt": "cbb791bcd2a185e22f7470681cedc0a2696c81a3736ea50e2c78b8b9f6f24d35",
@@ -11,14 +11,14 @@
     "room.css": "51e71cca2ce82ce8bdb37adddcf0a7ea9281f061a2cb8b4a9fc16a7d0a70b2fb",
     "live-play.css": "05c45dba0ef122f8ad98c449a5d9fdb65fa61707d367f9716ceeea5fd64e3684",
     "style.css": "1171478300e0e29d8e047f400008f1632835e6b7c621ae82322c4cba7de4af4e",
-    "index.html": "b6fe682760461b4afb0ee6f7db99bc3217f8cca36afaa55bf80572b830e4a06a",
+    "index.html": "fc59531efb59b19177cb567f51c65c3867c93e32ad2adb7347e1dfc1415660a2",
     "live-restoration.css": "4464295243aaf132a598e8cea8c959ef722693085d88c69daf6efa588257bf50",
     "show-review.html": "3654bc403d8c137f381c2df9b8d3999b7c1d120e617813ef05e25a7ca55d8388",
     "REACT-CARDS-OPENING-LICENSE.txt": "71b72dd29b25ec63c279b8a8f00d0aa46510729efbb3da7e9866423b2c266a1b",
     "js/audience-events.js": "d5004626554e9805c2fff8fae22a54a83ad5f5000ca9e5a5315d923552026ca9",
     "js/teaching-rules.js": "9061c8de6a2b223c5042f9e4e588f5f4388b547824bd1e5f4b1195aeebcfd0f3",
-    "js/live-layout.js": "c273ff2a85fcf11b50e203d725afe07aa2abae5cea09874fbeddbc4c7542ec86",
-    "js/main.js": "933705bed25cebd63d282f969a84f45c43163ac4c7132104413b6d7b0742abb1",
+    "js/live-layout.js": "e2f3d324d8a20fc3bafe6b6dc8c0315584dd9f73376ecc339e0d7a3c35545162",
+    "js/main.js": "c3a5cc75b8cc4130d8e3ac1e334eb88a98179c6a7da1c568685888e214b43d78",
     "js/challenges.js": "0fa34c2fdec34e24398d23c0dd4b855887ffbdd5b37cf4cb277717e1f49c11f8",
     "js/confirmation.js": "482fd5b55e94bbd45de59f11f54bc1c1be54ac95988b4ba115f2a067eadf9701",
     "js/live-activity-ui.js": "e57d614b12a6d50a510eda6f4902d29e431885a7d493faa8e3ed7cb7caa63d11",
@@ -181,6 +181,21 @@
     "assets/ui/live-orders/host-plaque.webp": "ea919d34749f6df2d26f73dba8de5f23af32308b1535149426918501f28b9fb6",
     "assets/ui/live-orders/live-chip.webp": "358761dcec692a143be5d73fd0196d3a20c77fddf89e3a1012818f4b2f6986aa",
     "assets/ui/live-orders/online-gold.webp": "389cd4aaa60ca6c956b477adef0a9cdfbda712464181d4fcd229f93037c1012c",
-    "assets/ui/live-orders/heat-flame.webp": "bfefba6076929121edc8b279b8191997e4d0504a33cea6b65655647601b4d2bd"
+    "assets/ui/live-orders/heat-flame.webp": "bfefba6076929121edc8b279b8191997e4d0504a33cea6b65655647601b4d2bd",
+    "backpack.css": "76a6991f1d28f4380b9615c37f2a7827f992e8942b840e4513b579e15e2ebe52",
+    "js/live-backpack.js": "aa430b879d4f4d21b2dfb0261f6d7be08c88d1d72da07ffb27652ca618d3f6bb",
+    "assets/ui/backpack-v1/buff-draw.webp": "289640c4077af8bb58cec9d821e671d1dd9c1926f05cbc2032c58392adfa5896",
+    "assets/ui/backpack-v1/empty-items.webp": "28f18aee537fb910e373c8f929e06a36982913e852134af0edde9e27d71dae14",
+    "assets/ui/backpack-v1/manifest.json": "615d6faffa58eac9a65c73f1588cdfafa295590b3c35099587b6848ac16d1f79",
+    "assets/ui/backpack-v1/buff-challenge.webp": "6b181cf21dcc3b12c1c1b9bf505d076e41b43ab042e78de50f39d80ec1ab8b44",
+    "assets/ui/backpack-v1/buff-tools.webp": "02e2b1610863e55b285b3983c6669f556a1c834b1ecf12ad908113888dae9349",
+    "assets/ui/backpack-v1/empty-stock.webp": "bec3dda50033d999f781a0b564049e0e8e2d53f6b64c928352850789a9d4da69",
+    "assets/ui/backpack-v1/coupon-upgrade.webp": "e103221ad47105d7af5ea6cbc87727ae93b22459d1eeab29ffb8834fd43165d0",
+    "assets/ui/backpack-v1/buff-income.webp": "45dd2b7fee224b971bf06e617a0e7e811eb94ab0fb77a01af4d52df652acbc28",
+    "assets/ui/backpack-v1/buff-order.webp": "a5bcaca1b2ff275e9ec08c42c2fd0661667bf23348a39337570fe0c16b060a51",
+    "assets/ui/backpack-v1/coupon-grade.webp": "4043fe6cd231d3a6b6df03f912925bf467791bd22d53da543f1a475a4afb1230",
+    "assets/ui/backpack-v1/buff-heat.webp": "e205c1938424f23129f9cc19062079daae2a820e1b69b9f8ef9a3e8472ec167b",
+    "assets/ui/backpack-v1/buff-gift.webp": "3c1325e530492ed86f62aff8e2b676addcb164da1df1dd4315fbe3805c57f9e4",
+    "assets/ui/backpack-v1/coupon-card.webp": "bc07ca6bca253615da8b90865b89c948627fed5e0ffa7c88350670d66d15bf1c"
   }
 }

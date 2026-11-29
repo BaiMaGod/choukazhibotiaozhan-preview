@@ -1,0 +1,114 @@
+{
+  "source": "Built-in image generation, 2026-11-29",
+  "source_sha256": "a92e600364379f5f5de31db6e83bec15bb47bd4d331707bbf869cfd47fa1806f",
+  "assets": [
+    {
+      "file": "assets/ui/backpack-v1/coupon-grade.webp",
+      "size": [
+        288,
+        210
+      ],
+      "bytes": 34324,
+      "sha256": "4043fe6cd231d3a6b6df03f912925bf467791bd22d53da543f1a475a4afb1230"
+    },
+    {
+      "file": "assets/ui/backpack-v1/coupon-card.webp",
+      "size": [
+        288,
+        210
+      ],
+      "bytes": 37374,
+      "sha256": "bc07ca6bca253615da8b90865b89c948627fed5e0ffa7c88350670d66d15bf1c"
+    },
+    {
+      "file": "assets/ui/backpack-v1/coupon-upgrade.webp",
+      "size": [
+        287,
+        210
+      ],
+      "bytes": 33712,
+      "sha256": "e103221ad47105d7af5ea6cbc87727ae93b22459d1eeab29ffb8834fd43165d0"
+    },
+    {
+      "file": "assets/ui/backpack-v1/empty-items.webp",
+      "size": [
+        273,
+        334
+      ],
+      "bytes": 45158,
+      "sha256": "28f18aee537fb910e373c8f929e06a36982913e852134af0edde9e27d71dae14"
+    },
+    {
+      "file": "assets/ui/backpack-v1/buff-draw.webp",
+      "size": [
+        296,
+        345
+      ],
+      "bytes": 57476,
+      "sha256": "289640c4077af8bb58cec9d821e671d1dd9c1926f05cbc2032c58392adfa5896"
+    },
+    {
+      "file": "assets/ui/backpack-v1/buff-order.webp",
+      "size": [
+        286,
+        280
+      ],
+      "bytes": 45232,
+      "sha256": "a5bcaca1b2ff275e9ec08c42c2fd0661667bf23348a39337570fe0c16b060a51"
+    },
+    {
+      "file": "assets/ui/backpack-v1/buff-gift.webp",
+      "size": [
+        292,
+        300
+      ],
+      "bytes": 41700,
+      "sha256": "3c1325e530492ed86f62aff8e2b676addcb164da1df1dd4315fbe3805c57f9e4"
+    },
+    {
+      "file": "assets/ui/backpack-v1/buff-challenge.webp",
+      "size": [
+        281,
+        296
+      ],
+      "bytes": 50720,
+      "sha256": "6b181cf21dcc3b12c1c1b9bf505d076e41b43ab042e78de50f39d80ec1ab8b44"
+    },
+    {
+      "file": "assets/ui/backpack-v1/buff-tools.webp",
+      "size": [
+        219,
+        359
+      ],
+      "bytes": 48308,
+      "sha256": "02e2b1610863e55b285b3983c6669f556a1c834b1ecf12ad908113888dae9349"
+    },
+    {
+      "file": "assets/ui/backpack-v1/buff-heat.webp",
+      "size": [
+        270,
+        347
+      ],
+      "bytes": 49734,
+      "sha256": "e205c1938424f23129f9cc19062079daae2a820e1b69b9f8ef9a3e8472ec167b"
+    },
+    {
+      "file": "assets/ui/backpack-v1/buff-income.webp",
+      "size": [
+        291,
+        295
+      ],
+      "bytes": 47170,
+      "sha256": "45dd2b7fee224b971bf06e617a0e7e811eb94ab0fb77a01af4d52df652acbc28"
+    },
+    {
+      "file": "assets/ui/backpack-v1/empty-stock.webp",
+      "size": [
+        287,
+        326
+      ],
+      "bytes": 44460,
+      "sha256": "bec3dda50033d999f781a0b564049e0e8e2d53f6b64c928352850789a9d4da69"
+    }
+  ]
+}

@@ -10,15 +10,39 @@ export function installLiveDrawer(shell, onModalChange) {
     title.id = "live-detail-title";
     const close = document.createElement("button");
     close.type = "button";
-    close.className = "quiet";
-    close.textContent = "返回直播";
+    close.className = "quiet live-dialog-close";
+    close.setAttribute("aria-label", "关闭弹窗");
+    close.title = "关闭";
+    close.textContent = "×";
+    close.autofocus = true;
     close.onclick = () => dismiss();
     header.append(title, close);
     const content = document.createElement("div");
     content.className = "live-detail-content";
-    dialog.append(header, content);
+    const hint = document.createElement("p");
+    hint.className = "live-dialog-dismiss-hint";
+    hint.textContent = "点击弹窗外空白处也可关闭";
+    dialog.append(header, content, hint);
     shell.append(dialog);
     let moved = [];
+    let opener = null;
+    // Only a press and release on the backdrop counts as dismissal. A drag out
+    // of an item, or a click on transparent padding inside the panel, stays open.
+    const outside = (event) => {
+        const rect = dialog.getBoundingClientRect();
+        return event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right ||
+            event.clientY < rect.top || event.clientY > rect.bottom);
+    };
+    let backdropPointer;
+    dialog.addEventListener("pointerdown", event => {
+        backdropPointer = outside(event) ? event.pointerId : undefined;
+    });
+    dialog.addEventListener("pointerup", event => {
+        if (backdropPointer === event.pointerId && outside(event))
+            dismiss();
+        backdropPointer = undefined;
+    });
+    dialog.addEventListener("pointercancel", () => { backdropPointer = undefined; });
     function restore() {
         for (const { panel, marker } of moved)
             marker.replaceWith(panel);
@@ -29,6 +53,7 @@ export function installLiveDrawer(shell, onModalChange) {
         // A queued close from the previous opening must not empty a reopened drawer.
         if (!dialog.open) {
             restore();
+            opener?.focus({ preventScroll: true });
             onModalChange();
         }
     });
@@ -42,6 +67,8 @@ export function installLiveDrawer(shell, onModalChange) {
         if (dialog.open)
             return;
         restore();
+        opener = document.activeElement;
+        dialog.dataset.view = ids.includes("live-stock-info") ? "stock" : ids.includes("live-item-info") ? "items" : "details";
         title.textContent = label;
         for (const id of ids) {
             const panel = element(id);
@@ -106,12 +133,12 @@ export function installLiveDrawer(shell, onModalChange) {
     for (const id of ["live-inventory", "live-pack-details"]) {
         const button = document.getElementById(id);
         if (button)
-            button.onclick = () => open("卡包与库存", ["live-stock-info"]);
+            button.onclick = () => open("卡包库存", ["live-stock-info"]);
     }
     const gifts = document.getElementById("live-gifts");
     if (gifts)
         gifts.onclick = () => open("本场礼物", ["live-gift-info"]);
-    element("live-items").onclick = () => open("本场道具与增益", ["live-item-info", "tools", "settlement"]);
+    element("live-items").onclick = () => open("道具与增益", ["live-item-info", "tools", "settlement"]);
     element("live-odds").onclick = () => {
         dismiss();
         element("show-odds").click();

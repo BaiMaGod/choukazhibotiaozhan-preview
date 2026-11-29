@@ -21,6 +21,7 @@ import { hasSet, signInAmounts } from "./growth.js";
 import { cardImage, installPageHud, packImage, roomButton, roomTab, roomTabs } from "./room-ui.js";
 import { canUpgrade, finalCards, guaranteeFor, heldCoupons } from "./challenges.js";
 import { installLiveDrawer } from "./live-layout.js";
+import { renderLiveStock, renderLiveItems, rewardIcon } from "./live-backpack.js";
 import { glassesEvent, packEvents } from "./audience-events.js";
 import { createLiveActivity } from "./live-activity-ui.js";
 const shell = document.querySelector(".shell");
@@ -539,6 +540,7 @@ function renderTeaching() {
         item.dataset.rarity = reward.rarity;
         item.dataset.rewardId = reward.id;
         item.textContent = describeTeachingReward(reward);
+        item.prepend(rewardIcon(reward));
         element("reward-count").textContent = "1 份";
         rewards.append(item);
     }
@@ -590,55 +592,6 @@ function renderLivePackOverview(themeId, progress, completed = 0, total = 0) {
     meter.hidden = total <= 0;
     meter.max = Math.max(1, total);
     meter.value = completed;
-}
-function renderLiveStock(stock, reserved) {
-    const stocked = rules.themes.filter(theme => (stock[theme.id] ?? 0) > 0);
-    const rows = stocked.map(theme => {
-        const count = stock[theme.id];
-        const held = reserved(theme.id);
-        const row = document.createElement("li");
-        const label = document.createElement("b");
-        label.textContent = theme.name;
-        row.append(label, `未拆 ${count} 包 · 可接 ${count - held} 包 · 预留 ${held} 包`);
-        return row;
-    });
-    if (!rows.length) {
-        const row = document.createElement("li");
-        row.textContent = "未拆库存 0 包";
-        rows.push(row);
-    }
-    element("live-stock-list").replaceChildren(...rows);
-    const total = stocked.reduce((sum, theme) => sum + stock[theme.id], 0);
-    element("live-stock-count").textContent = String(total);
-    element("live-inventory").setAttribute("aria-label", `库存，${total} 包未拆`);
-}
-function renderLiveItems(rewards, spentCoupons = []) {
-    const coupons = heldCoupons(rewards, spentCoupons);
-    const count = element("live-item-count");
-    count.hidden = coupons.length === 0;
-    count.textContent = String(coupons.length);
-    element("live-items").setAttribute("aria-label", `道具，${coupons.length} 张券`);
-    element("live-item-total").textContent = `${coupons.length} 张券`;
-    element("live-item-empty").hidden = coupons.length > 0;
-    const groups = new Map();
-    for (const coupon of coupons) {
-        const label = describeTeachingReward(coupon).replace(/ ×1$/, "");
-        groups.set(label, (groups.get(label) ?? 0) + 1);
-    }
-    element("live-item-list").replaceChildren(...Array.from(groups, ([label, quantity]) => {
-        const item = document.createElement("li");
-        item.textContent = `${label} ×${quantity}`;
-        return item;
-    }));
-    const buffs = rewards.flatMap(reward => {
-        if (reward.kind !== "buff")
-            return [];
-        const item = document.createElement("li");
-        item.textContent = describeTeachingReward(reward);
-        return [item];
-    });
-    element("live-active-buffs").hidden = buffs.length === 0;
-    element("live-buff-list").replaceChildren(...buffs);
 }
 function renderLiveEnd(taskActive) {
     const end = element("live-end");
@@ -1241,6 +1194,8 @@ function renderBusinessTools(profile, canOpen) {
         button.type = "button";
         button.className = "quiet";
         button.textContent = label;
+        button.prepend(rewardIcon(coupon));
+        button.classList.add("backpack-use-coupon");
         button.disabled = busy;
         if (coupon.key === "grade") {
             button.onclick = () => open({ id: coupon.id });
@@ -1702,6 +1657,7 @@ function renderBusiness(profile) {
             item.className = "rarity";
             item.dataset.rarity = reward.rarity;
             item.textContent = describeTeachingReward(reward);
+            item.prepend(rewardIcon(reward));
             rewards.append(item);
         }
     }
