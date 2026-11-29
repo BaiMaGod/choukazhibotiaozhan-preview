@@ -1,14 +1,38 @@
 /* Item art and real pack covers lead; ornaments frame the collection. */
 #live-detail-dialog[open] {
-    width: min(510px, calc(var(--portrait-width) - 16px));
-    max-height: min(820px, calc(100dvh - 40px));
-    padding: 52px 24px 32px;
+    --frame-width: min(510px, calc(var(--portrait-width) - 16px));
+    --frame-unit: calc(var(--frame-width) / 1122);
+    --frame-top: calc(var(--frame-unit) * 350);
+    --frame-bottom: calc(var(--frame-unit) * 352);
+    width: var(--frame-width);
+    min-height: min(calc(var(--frame-unit) * 1402), calc(100dvh - 32px));
+    max-height: min(820px, calc(100dvh - 32px));
+    padding: var(--frame-top) calc(var(--frame-unit) * 90) calc(var(--frame-unit) * 150);
 }
-#live-detail-dialog::before { border-width: 90px 20px 38px; }
-#live-detail-dialog > header { min-height: 34px; margin: 0 40px 18px; justify-content: center; }
-#live-detail-dialog > header h2 { font-size: clamp(21px, 4.6vw, 27px); letter-spacing: .06em; white-space: nowrap; }
+/* Preserve the cap artwork's aspect ratio; only the undecorated middle grows. */
+#live-detail-dialog::before {
+    border: 0; border-image: none;
+    background: url('./assets/ui/dialog-v2/frame-top.webp') center top / 100% auto no-repeat,
+        url('./assets/ui/dialog-v2/frame-bottom.webp') center bottom / 100% auto no-repeat;
+}
+#live-detail-dialog::after {
+    content: ''; position: absolute; inset: calc(var(--frame-top) - 1px) 0 calc(var(--frame-bottom) - 1px);
+    z-index: -2; pointer-events: none;
+    background: url('./assets/ui/dialog-v2/frame-body.webp') center / 100% 100% no-repeat;
+}
+#live-detail-dialog > header {
+    position: absolute; inset: 0 0 auto; height: var(--frame-top);
+    min-height: 0; margin: 0; padding: 0; display: block;
+}
+#live-detail-dialog > header h2 {
+    position: absolute; top: calc(var(--frame-unit) * 210); left: 22%; right: 22%;
+    transform: translateY(-50%); margin: 0; line-height: 1.2;
+    font-size: clamp(18px, calc(var(--frame-unit) * 60), 27px);
+    letter-spacing: .06em; white-space: nowrap;
+}
 #live-detail-dialog > header .live-dialog-close {
-    position: absolute; top: 45px; right: 16px; display: grid; place-items: center;
+    position: absolute; top: calc(var(--frame-unit) * 210 - 22px); right: calc(var(--frame-unit) * 90);
+    display: grid; place-items: center;
     width: 44px; height: 44px; min-height: 44px; padding: 0; z-index: 2;
     border: 5px solid transparent; border-radius: 50%; background-clip: padding-box;
     background: linear-gradient(145deg, #a35360, #522731) padding-box;
@@ -18,7 +42,7 @@
 #live-detail-dialog > header .live-dialog-close:hover { color: #fff7e7; filter: brightness(1.18); }
 #live-detail-dialog > header .live-dialog-close:active { transform: scale(.92); }
 #live-detail-dialog .live-dialog-dismiss-hint {
-    flex: 0 0 auto; margin: 14px 0 0; text-align: center; font-size: 10px;
+    flex: 0 0 auto; margin: auto 0 0; padding-top: 14px; text-align: center; font-size: 10px;
     letter-spacing: .06em; color: #d0b1a5; line-height: 1.2;
 }
 #live-detail-dialog .live-detail-content { padding: 1px 3px 3px; overscroll-behavior: contain; scrollbar-color: #b38968 transparent; }
@@ -89,9 +113,6 @@
 .backpack-use-coupon img { width: 36px; height: 34px; object-fit: contain; }
 @media (min-width: 460px) { #live-detail-dialog :is(.backpack-item-grid,.backpack-stock-grid) { grid-template-columns: repeat(4,minmax(0,1fr)); } }
 @media (max-width: 380px), (max-height: 700px) {
-    #live-detail-dialog[open] { padding: 49px 21px 30px; max-height: calc(100dvh - 30px); }
-    #live-detail-dialog > header { margin-bottom: 14px; min-height: 32px; }
-    #live-detail-dialog > header .live-dialog-close { top: 42px; right: 12px; }
     #live-detail-dialog .backpack-empty img { height: 125px; width: 125px; }
 }
 @media (prefers-reduced-motion: no-preference) {

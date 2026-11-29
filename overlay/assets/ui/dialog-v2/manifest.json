@@ -1,0 +1,53 @@
+{
+  "source": "../dialog-v1/rose-glass-panel.webp",
+  "source_sha256": "bd03a7018959f22ba68cfcfcbb49b122c97caac1b89b0a6dc0dd06202e805f1d",
+  "source_size": [
+    1122,
+    1402
+  ],
+  "rule": "Top and bottom uniformly scaled to the dialog width; only plain middle rails and texture may stretch vertically.",
+  "layers": [
+    {
+      "file": "frame-top.webp",
+      "crop": [
+        0,
+        0,
+        1122,
+        350
+      ],
+      "size": [
+        1122,
+        350
+      ],
+      "sha256": "61fb92cffccb732a8daa7423baa468c071709bfd4a0c03142b12336c7caeccbd"
+    },
+    {
+      "file": "frame-body.webp",
+      "crop": [
+        0,
+        350,
+        1122,
+        1050
+      ],
+      "size": [
+        1122,
+        700
+      ],
+      "sha256": "1f082d1937aa10b80a6258a2fcd7d15368025ea9d6de1b8593402a35a69c3099"
+    },
+    {
+      "file": "frame-bottom.webp",
+      "crop": [
+        0,
+        1050,
+        1122,
+        1402
+      ],
+      "size": [
+        1122,
+        352
+      ],
+      "sha256": "491defa0cbd900366b72b3cb3af37308cf6115a420278e2a266d0d91fff4842b"
+    }
+  ]
+}

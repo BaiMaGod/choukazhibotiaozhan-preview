@@ -1,5 +1,5 @@
 {
-  "source_commit": "d324102eeca07803dd7b63f80203e9ee36cfd2f6",
+  "source_commit": "da0120c7dbcf2864c6c92be54b82a155c3e293cf",
   "files": {
     "PRISM-LICENSE.txt": "03fbba168057f4c3a78945985d0e62fa701e6056c486b668a721abf7f6658b64",
     "CARD-PACK-ANIMATIONS-LICENSE.txt": "cbb791bcd2a185e22f7470681cedc0a2696c81a3736ea50e2c78b8b9f6f24d35",
@@ -11,7 +11,7 @@
     "room.css": "51e71cca2ce82ce8bdb37adddcf0a7ea9281f061a2cb8b4a9fc16a7d0a70b2fb",
     "live-play.css": "05c45dba0ef122f8ad98c449a5d9fdb65fa61707d367f9716ceeea5fd64e3684",
     "style.css": "1171478300e0e29d8e047f400008f1632835e6b7c621ae82322c4cba7de4af4e",
-    "index.html": "022831cabed77b3fce75c99a400dee2b6be9f582d72beb3098039ba3fa351dd1",
+    "index.html": "761380e97623bf1f1b2789b87fc764b0fddd9d935e09eb0d750d237c8b3ea8bf",
     "live-restoration.css": "4464295243aaf132a598e8cea8c959ef722693085d88c69daf6efa588257bf50",
     "show-review.html": "3654bc403d8c137f381c2df9b8d3999b7c1d120e617813ef05e25a7ca55d8388",
     "REACT-CARDS-OPENING-LICENSE.txt": "71b72dd29b25ec63c279b8a8f00d0aa46510729efbb3da7e9866423b2c266a1b",
@@ -182,7 +182,7 @@
     "assets/ui/live-orders/live-chip.webp": "358761dcec692a143be5d73fd0196d3a20c77fddf89e3a1012818f4b2f6986aa",
     "assets/ui/live-orders/online-gold.webp": "389cd4aaa60ca6c956b477adef0a9cdfbda712464181d4fcd229f93037c1012c",
     "assets/ui/live-orders/heat-flame.webp": "bfefba6076929121edc8b279b8191997e4d0504a33cea6b65655647601b4d2bd",
-    "backpack.css": "4ea4f575e594f084573c87ba384ef206bb9e2e8139e5a11e4c0542672bacf64e",
+    "backpack.css": "1531647e8867f0199dc651c0edffaa4813c6cc7c342c867b38ffb11f008a7c72",
     "js/live-backpack.js": "aa430b879d4f4d21b2dfb0261f6d7be08c88d1d72da07ffb27652ca618d3f6bb",
     "assets/ui/backpack-v1/buff-draw.webp": "289640c4077af8bb58cec9d821e671d1dd9c1926f05cbc2032c58392adfa5896",
     "assets/ui/backpack-v1/empty-items.webp": "28f18aee537fb910e373c8f929e06a36982913e852134af0edde9e27d71dae14",
@@ -196,6 +196,10 @@
     "assets/ui/backpack-v1/coupon-grade.webp": "4043fe6cd231d3a6b6df03f912925bf467791bd22d53da543f1a475a4afb1230",
     "assets/ui/backpack-v1/buff-heat.webp": "e205c1938424f23129f9cc19062079daae2a820e1b69b9f8ef9a3e8472ec167b",
     "assets/ui/backpack-v1/buff-gift.webp": "3c1325e530492ed86f62aff8e2b676addcb164da1df1dd4315fbe3805c57f9e4",
-    "assets/ui/backpack-v1/coupon-card.webp": "bc07ca6bca253615da8b90865b89c948627fed5e0ffa7c88350670d66d15bf1c"
+    "assets/ui/backpack-v1/coupon-card.webp": "bc07ca6bca253615da8b90865b89c948627fed5e0ffa7c88350670d66d15bf1c",
+    "assets/ui/dialog-v2/manifest.json": "f4ca341d1ff53659f02f9f1b25772daf7af7ac3846a8d64b48f1419a6765676a",
+    "assets/ui/dialog-v2/frame-bottom.webp": "491defa0cbd900366b72b3cb3af37308cf6115a420278e2a266d0d91fff4842b",
+    "assets/ui/dialog-v2/frame-body.webp": "1f082d1937aa10b80a6258a2fcd7d15368025ea9d6de1b8593402a35a69c3099",
+    "assets/ui/dialog-v2/frame-top.webp": "61fb92cffccb732a8daa7423baa468c071709bfd4a0c03142b12336c7caeccbd"
   }
 }
