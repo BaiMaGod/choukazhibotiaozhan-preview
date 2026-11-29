@@ -10,7 +10,7 @@ import { openPackStore, transactPack, transactTeaching } from "./save.js";
 import { rules } from "./generated-rules.js";
 import { beijingDay, teachingView } from "./teaching.js";
 import { describeTeachingReward, teachingOrder, teachingRarities } from "./teaching-rules.js";
-import { availableStock, challengeProgress, openingAudience, recentRareCards } from "./business.js";
+import { availableStock, challengeProgress, completedTeachingOrder, openingAudience, recentRareCards } from "./business.js";
 import { drawOddsStages, themeFor, totalStock } from "./order-rules.js";
 import { createScene } from "./scene.js";
 import { element } from "./dom.js";
@@ -22,6 +22,7 @@ import { cardImage, installPageHud, packImage, roomButton, roomTab, roomTabs } f
 import { canUpgrade, finalCards, guaranteeFor, heldCoupons } from "./challenges.js";
 import { installLiveDrawer } from "./live-layout.js";
 import { renderLiveStock, renderLiveItems, rewardIcon } from "./live-backpack.js";
+import { renderLiveLedger } from "./live-ledger.js";
 import { glassesEvent, packEvents } from "./audience-events.js";
 import { createLiveActivity } from "./live-activity-ui.js";
 const shell = document.querySelector(".shell");
@@ -479,6 +480,8 @@ function renderTeaching() {
             ...(view.shipment?.sunglasses ? [glassesEvent(broadcast.id, "customer", view.shipment.sunglasses, view.shipment.giftMilli)] : []),
         ]);
         renderLiveStock({ [rules.starter.id]: view.inventory }, () => view.reserved);
+        const completedOrder = completedTeachingOrder(teaching);
+        renderLiveLedger(completedOrder ? [completedOrder] : [], { shipped: Number(!!view.shipment), saleGold: view.shipment?.saleGold ?? 0 });
         renderLiveEnd(!view.shipment);
         renderLivePackOverview(rules.starter.id, `${view.completed} / ${teachingRarities.length} 包已结算`, view.completed, teachingRarities.length, `SSR+ ${view.mainReached ? "已达成" : "待达成"}`);
         const progress = element("lesson-pack-progress");
@@ -566,10 +569,12 @@ function renderTeaching() {
         instruction.textContent = `三包已完成，发货收 ${teachingOrder.saleGold} 金币并登记客户礼物。`;
     }
     else if (readyToOpen) {
-        primary.textContent = view.pack && !nextTeachingPreview ? "拆下一包" : "快速拆本包";
+        primary.textContent = view.pack && !nextTeachingPreview ? "拆下一包" : "";
+        primary.hidden = !view.pack || nextTeachingPreview;
         instruction.textContent = "首次教学采用保底，后续自然抽卡无教学保底。教学期间不能用券。";
     }
     else if (view.pack) {
+        primary.hidden = true;
         primary.textContent = `自动翻卡 ${view.pack.revealed} / 5`;
         instruction.textContent = "揭完 5 张后结算本包，教学获得的券留到教学后使用。";
     }
@@ -1633,6 +1638,8 @@ function renderBusiness(profile) {
             renderLiveItems(live.rewards, live.spentCoupons);
             liveActivity.update(live.id, live.activity ?? []);
             renderLiveStock(profile.stock, themeId => profile.stock[themeId] - availableStock(profile, themeId));
+            renderLiveLedger(live.completedOrders ?? [], { shipped: live.shipped, saleGold: live.saleGold,
+                refunded: !!live.challengeResult?.refundedMilli && !!live.report });
             renderLiveEnd(!!task);
             renderLivePackOverview(task?.order.themeId, task ? `${task.completed} / ${task.order.quantity} 包已结算`
                 : `本场库存 ${totalStock(profile.stock)} 包`, task?.completed, task?.order.quantity, orderReward.textContent ?? "");
@@ -1735,10 +1742,12 @@ function renderBusiness(profile) {
         instruction.textContent = "升品只作用于本包，关闭窗口后结算卡牌、热度和奖励。";
     }
     else if (canOpen) {
-        primary.textContent = "快速拆本包";
+        primary.textContent = "";
+        primary.hidden = true;
         instruction.textContent = "正式订单使用自然抽卡概率，锁包后可以刷新续拆。";
     }
     else if (opened) {
+        primary.hidden = true;
         primary.textContent = `自动翻卡 ${current.revealed} / 5`;
         instruction.textContent = "揭完 5 张后结算本包。";
     }
@@ -1819,6 +1828,9 @@ function autoStep() {
 function refreshPlayControls() {
     primary.dataset.longLabel = String((primary.textContent ?? "").replace(/\s/g, "").length > 5);
     const active = liveRunning() || !!teaching.business?.free;
+    if (shell.dataset.screen === "live") {
+        element("live-order-context").hidden = shell.hasAttribute("data-live-waiting") || !primary.hidden;
+    }
     const button = element("auto-pack");
     element("play-controls").hidden = !active;
     button.disabled = !ready || !!teaching.business?.free?.exiting || !autoStep();

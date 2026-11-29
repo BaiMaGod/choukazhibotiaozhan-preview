@@ -51,7 +51,17 @@ function newLive(id, startingStock, openingFans) {
     return {
         id, startingStock: { ...startingStock }, openingFans, candidates: [], challengeOrdersOnly: true, round: 0, task: null, rewards: [], audience: null,
         grossMilli: 0, giftCount: 0, heat: 0, comments: 0, visits: rules.audience.opening_new_visitors +
-            Math.floor(openingFans * rules.audience.opening_follower_ratio), shipped: 0, saleGold: 0, removedGold: 0, report: null,
+            Math.floor(openingFans * rules.audience.opening_follower_ratio), shipped: 0, saleGold: 0, removedGold: 0, report: null, completedOrders: [],
+    };
+}
+export function completedTeachingOrder(state) {
+    const b = state.broadcast;
+    if (!b?.shipment)
+        return null;
+    return {
+        id: `${b.id}/teaching-order`, themeId: rules.starter.id, quantity: b.packs.length, selfOpen: false,
+        payment: b.shipment.saleGold, cost: themeFor(rules.starter.id).cost * b.packs.length,
+        bonus: b.shipment.systemGold, fine: 0, giftGrossMilli: teachingView(state).giftGrossMilli, outcome: "success",
     };
 }
 function continueTeaching(state, command) {
@@ -66,6 +76,7 @@ function continueTeaching(state, command) {
         featuredCards: recentRareCards(b.packs.flatMap(pack => pack.cards)),
         grossMilli: view.giftGrossMilli, giftCount: view.giftCount, heat: view.heat, comments: view.comments,
         shipped: 1, saleGold: b.shipment.saleGold,
+        completedOrders: [completedTeachingOrder(state)],
         activity: appendLiveEvents(undefined, [
             ...b.packs.flatMap(pack => packEvents(pack.id, pack.interaction)),
             ...(b.shipment.sunglasses ? [glassesEvent(b.id, "customer", b.shipment.sunglasses, b.shipment.giftMilli)] : []),
@@ -319,7 +330,7 @@ export function applyBusiness(state, action, now) {
             return state;
         return save({ ...profile, live: {
                 ...live, candidates: live.candidates.filter(item => item.id !== order.id),
-                task: { order, completed: 0, pack: null, baselineHeat: live.heat, baselineHeatExact: live.heatExact },
+                task: { order, completed: 0, pack: null, baselineHeat: live.heat, baselineHeatExact: live.heatExact, baselineGrossMilli: live.grossMilli },
             } });
     }
     if (!task)
@@ -408,10 +419,18 @@ export function applyBusiness(state, action, now) {
             return state;
         const paid = { ...profile, wallet: profile.wallet + order.payment };
         const shipped = live.shipped + Number(!order.selfOpen);
-        const [settled, finished] = settleChallenge(paid, {
+        const [settled, outcome] = settleChallenge(paid, {
             ...live, task: null, shipped, saleGold: live.saleGold + order.payment, challengeResult: undefined,
             latestTask: { selfOpen: !!order.selfOpen, payment: order.payment, quantity: order.quantity },
         }, task, action.seed);
+        const receipt = {
+            id: order.id, themeId: order.themeId, quantity: order.quantity, selfOpen: !!order.selfOpen,
+            payment: order.payment, cost: theme.cost * order.quantity,
+            bonus: outcome.challengeResult?.gold ?? 0, fine: outcome.challengeResult?.fine ?? 0,
+            giftGrossMilli: task.baselineGrossMilli === undefined ? undefined : Math.max(0, outcome.grossMilli - task.baselineGrossMilli),
+            outcome: !order.challenge ? "none" : outcome.challengeResult?.success ? "success" : "failure",
+        };
+        const finished = { ...outcome, completedOrders: [...(live.completedOrders ?? []), receipt] };
         if (finished.report)
             return save({ ...settled, live: finished });
         if (!totalStock(profile.stock))
@@ -553,6 +572,17 @@ export function validateBusiness(state) {
     const live = b.live;
     if (live === null)
         return;
+    if (live?.completedOrders !== undefined && (!Array.isArray(live.completedOrders) ||
+        live.completedOrders.some(r => !r || typeof r.id !== "string" || !r.id || !themeFor(r.themeId) ||
+            typeof r.selfOpen !== "boolean" || !isUnsigned(r.quantity) || !r.quantity ||
+            ![r.payment, r.cost, r.bonus, r.fine].every(n => isUnsigned(n)) ||
+            (r.giftGrossMilli !== undefined && !isUnsigned(r.giftGrossMilli)) ||
+            !["none", "success", "failure"].includes(r.outcome)) ||
+        new Set(live.completedOrders.map(r => r.id)).size !== live.completedOrders.length ||
+        live.completedOrders.filter(r => !r.selfOpen).length > live.shipped ||
+        live.completedOrders.reduce((n, r) => n + r.payment, 0) > live.saleGold)) {
+        throw new Error("本场账单记录无法读取，已保留原记录。");
+    }
     if (!live || typeof live.id !== "string" || !validStock(live.startingStock) ||
         (live.challengeOrdersOnly !== undefined && live.challengeOrdersOnly !== true) ||
         (live.heatExact !== undefined && !/^\d+$/.test(live.heatExact)) ||
@@ -584,6 +614,7 @@ export function validateBusiness(state) {
     if (task === null)
         return;
     if (!task || !validOrder(task.order) || !isUnsigned(task.completed, task.order.quantity) ||
+        (task.baselineGrossMilli !== undefined && !isUnsigned(task.baselineGrossMilli, live.grossMilli)) ||
         (task.order.challenge !== undefined && !isUnsigned(task.baselineHeat ?? -1, live.heat)) ||
         (task.baselineHeatExact !== undefined && (!/^\d+$/.test(task.baselineHeatExact) ||
             BigInt(task.baselineHeatExact) > heatInteger(live.heat, live.heatExact))) ||

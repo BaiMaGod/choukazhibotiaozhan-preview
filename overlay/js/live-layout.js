@@ -91,7 +91,7 @@ export function installLiveDrawer(shell, onModalChange) {
     }
     const orders = () => {
         const interaction = document.getElementById("live-interactions");
-        open("订单与账单", ["lesson", "business-live", "receipt", "candidate-panel", ...(interaction ? ["live-interactions"] : [])]);
+        open("当前订单", ["lesson", "business-live", ...(interaction ? ["live-interactions"] : [])]);
         if (interaction)
             interaction.querySelector('[aria-controls="live-data"]')?.click();
     };
@@ -128,7 +128,7 @@ export function installLiveDrawer(shell, onModalChange) {
     receiptButton.append(receiptHeading, receiptTab, receiptArt, receiptState, receiptSummary, receiptAction);
     receiptButton.onclick = orders;
     shell.querySelector(".live-panels").prepend(receiptButton);
-    element("live-ledger").onclick = orders;
+    element("live-ledger").onclick = () => open("本场账单", ["live-ledger-info"]);
     const currencyInfo = () => {
         element("live-currency-coins").textContent = element("coins").textContent;
         element("live-currency-fans").textContent = element("fans").textContent;

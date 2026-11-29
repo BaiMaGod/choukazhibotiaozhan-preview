@@ -1,5 +1,5 @@
 {
-  "source_commit": "7e946192ebd5c82a3d79f823d50c547599ec081a",
+  "source_commit": "cebea9b88c12734b30d335c1727686b400ca4ca4",
   "files": {
     "PRISM-LICENSE.txt": "03fbba168057f4c3a78945985d0e62fa701e6056c486b668a721abf7f6658b64",
     "CARD-PACK-ANIMATIONS-LICENSE.txt": "cbb791bcd2a185e22f7470681cedc0a2696c81a3736ea50e2c78b8b9f6f24d35",
@@ -9,22 +9,22 @@
     "pack-fx.css": "b80078c5105266d18384893c323236fafbc42f37b4e5300262ac250daa2ead16",
     "rarity-effects.css": "dfe9ccd77a157278b7a9e5409b48fcbd76ed066891673d385fae4aa16ad823fa",
     "room.css": "51e71cca2ce82ce8bdb37adddcf0a7ea9281f061a2cb8b4a9fc16a7d0a70b2fb",
-    "live-play.css": "e9d222f3fa3b406bb4bcc738353ad77d9de553b6a51dc2cac0ffa0e9eca0dfc9",
+    "live-play.css": "a78b6c63f3f9b2db81526fbe194a7f018a53e6a759c4d233c472f3821af661da",
     "style.css": "54f16d95b92aa1817e719cde714f8564c3d5e7d8b8239c693d3f1b0f895c95e8",
-    "index.html": "5cb6c791cb622cdd57c4cee92d5c49997da8bf9e31b726782700516dc9cd91ac",
+    "index.html": "c70d1dfdf980ff2ca243b85911a8f28a5959ba78257f6c31a0dfc81a2c30c55d",
     "live-restoration.css": "4464295243aaf132a598e8cea8c959ef722693085d88c69daf6efa588257bf50",
     "show-review.html": "3654bc403d8c137f381c2df9b8d3999b7c1d120e617813ef05e25a7ca55d8388",
     "REACT-CARDS-OPENING-LICENSE.txt": "71b72dd29b25ec63c279b8a8f00d0aa46510729efbb3da7e9866423b2c266a1b",
     "js/audience-events.js": "d5004626554e9805c2fff8fae22a54a83ad5f5000ca9e5a5315d923552026ca9",
     "js/teaching-rules.js": "9061c8de6a2b223c5042f9e4e588f5f4388b547824bd1e5f4b1195aeebcfd0f3",
-    "js/live-layout.js": "2b97311e320b20d0edcc42e92f0de98fc2bf4b30ba6a2483ec2351034edd64dc",
-    "js/main.js": "576799ae28b65a1201fe8016534aca3b4a37a6724ca097fbee0eddf1267924d1",
+    "js/live-layout.js": "3eb019ee53fee2ccf2d40020169045dc9122e82d45d2a839ac916abe9b99d58d",
+    "js/main.js": "833fd532664ee9f3ba57566b0362762b13d747c4b20d8143368ddff91907b250",
     "js/challenges.js": "0fa34c2fdec34e24398d23c0dd4b855887ffbdd5b37cf4cb277717e1f49c11f8",
     "js/confirmation.js": "482fd5b55e94bbd45de59f11f54bc1c1be54ac95988b4ba115f2a067eadf9701",
     "js/live-activity-ui.js": "e57d614b12a6d50a510eda6f4902d29e431885a7d493faa8e3ed7cb7caa63d11",
     "js/business-ui.js": "dcc45838cf956d2ddc74c6aa138cdfdd19d5d8804e6c569f771fed89191d7d67",
     "js/teaching.js": "a1f591b85b426d0ffe95cabfaa3e7def30db4700a7122a8e7d7a5b0e49290fd5",
-    "js/business.js": "62f976d8d9c1db33368eef594c7f3486fb2feeee556ac8659e8d7d0e9f4e2150",
+    "js/business.js": "7634afeadd25c3e40ec9de8ff7f30939be6b461f4801dcf3b1031b2ec7f81141",
     "js/pack-presentation.js": "a0ce379d5305bf521a1f1766e6535998391b599a848e289fcb1e393dcc5a6fcc",
     "libs/gsap.min.js": "96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6",
     "js/pack-fx/particles.js": "a5f6bb9b7c797bdb954f8ae53f4d5bd620f57ba889aacfa06521eeb3594692e7",
@@ -200,6 +200,7 @@
     "assets/ui/dialog-v2/manifest.json": "f4ca341d1ff53659f02f9f1b25772daf7af7ac3846a8d64b48f1419a6765676a",
     "assets/ui/dialog-v2/frame-bottom.webp": "491defa0cbd900366b72b3cb3af37308cf6115a420278e2a266d0d91fff4842b",
     "assets/ui/dialog-v2/frame-body.webp": "1f082d1937aa10b80a6258a2fcd7d15368025ea9d6de1b8593402a35a69c3099",
-    "assets/ui/dialog-v2/frame-top.webp": "61fb92cffccb732a8daa7423baa468c071709bfd4a0c03142b12336c7caeccbd"
+    "assets/ui/dialog-v2/frame-top.webp": "61fb92cffccb732a8daa7423baa468c071709bfd4a0c03142b12336c7caeccbd",
+    "js/live-ledger.js": "0da96ffe28fc9a95ff2207841c57ea4d85e985483a3bfbcbf8568c57bef54483"
   }
 }
