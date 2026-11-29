@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="./live-restoration.css?v=live-v3">
   <link rel="stylesheet" href="./live-elements.css?v=live-r7">
   <link rel="stylesheet" href="./interface-polish.css?v=20261126-r7">
-  <link rel="stylesheet" href="./live-play.css?v=20261129-live-refine">
+  <link rel="stylesheet" href="./live-play.css?v=20261129-order-card">
   <link rel="stylesheet" href="./backpack.css?v=20261129-frame-r4">
 </head>
 <body>
@@ -272,13 +272,17 @@
     </nav>
     <div id="action-bar" class="action-bar">
       <button id="live-order-context" type="button" aria-haspopup="dialog" hidden>
-        <span><strong id="live-order-context-title"></strong><small id="live-order-context-progress"></small></span>
-        <span class="live-order-context-more">订单详情 ›</span>
+        <span class="live-order-context-copy">
+          <strong id="live-order-context-title"></strong>
+          <small id="live-order-context-progress"></small>
+          <progress id="live-pack-meter" aria-label="当前订单卡包进度"></progress>
+        </span>
+        <span class="live-order-context-more">详情 <span aria-hidden="true">›</span></span>
       </button>
       <div id="live-pack-overview" hidden>
         <span class="live-pack-heading">当前卡包</span>
         <img id="live-pack-art" alt="" hidden>
-        <div><b id="live-pack-name"></b><small id="live-pack-progress"></small><progress id="live-pack-meter" aria-label="当前订单卡包进度"></progress><button id="live-pack-details" type="button" class="quiet">卡包详情 ›</button></div>
+        <div><b id="live-pack-name"></b><small id="live-pack-progress"></small><button id="live-pack-details" type="button" class="quiet">卡包详情 ›</button></div>
       </div>
       <button id="primary" class="primary" type="button" disabled>准备中</button>
       <div id="live-auto-anchor" hidden></div>
