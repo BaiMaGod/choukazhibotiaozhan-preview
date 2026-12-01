@@ -30,7 +30,13 @@ body:has(.shell[data-screen="live"]) > .prism-flight { z-index: 4; }
     white-space: nowrap; font-size: max(13px,calc(var(--u) * 3.8));
 }
 .shell[data-screen="live"] #live-auto-anchor button { line-height: 1.12; }
-.shell[data-screen="live"] #live-auto-anchor { grid-area: 1 / 2; display: grid; align-content: center; gap: 3px; }
+.shell[data-screen="live"] #live-auto-anchor { grid-area: 1 / 2; display: grid; place-content: center stretch; justify-items: center; gap: 3px; }
+.shell[data-screen="live"] #live-auto-anchor #auto-pack {
+    width: min(100%, 222px); height: auto; min-height: 44px; aspect-ratio: 579 / 223;
+    background-size: contain;
+    padding-inline: min(calc(var(--u) * 9), 76px) min(calc(var(--u) * 1.5), 15px);
+    white-space: nowrap;
+}
 .shell[data-screen="live"] #live-auto-anchor:has(#skip:not([hidden])) button { min-height: 28px; }
 .shell[data-screen="live"] #live-auto-anchor:has(#skip:not([hidden])) #auto-pack { display: none; }
 .shell[data-screen="live"] #live-auto-anchor #skip {
@@ -490,4 +496,3 @@ body:has(.shell[data-screen="live"]) > .prism-flight { z-index: 4; }
 #live-ledger-orders dt { color: #d7bca8; }
 #live-ledger-orders dd { margin: 0; color: #ffe9ca; }
 #live-ledger-orders .live-ledger-order-net { margin: 7px 0 0; color: #ffd798; font-size: 13px; border-top: 1px solid #d5a15c44; padding-top: 7px; }
-

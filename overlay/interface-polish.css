@@ -1,20 +1,32 @@
 /* Shared presentation for secondary surfaces. Business state and handlers stay native. */
 :root { --portrait-width: min(100vw, 941px, calc(100dvh * 941 / 1672)); }
 dialog:not(.room-page) {
-    --modal-pad: clamp(22px, 4vw, 34px);
+    --modal-width: min(540px, calc(var(--portrait-width) - 18px));
+    --modal-unit: calc(var(--modal-width) / 1122);
+    --modal-cap-top: calc(var(--modal-unit) * 350);
+    --modal-cap-bottom: calc(var(--modal-unit) * 352);
+    --modal-max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 28px);
+    --modal-pad: clamp(23px, calc(var(--modal-unit) * 85), 41px);
     position: fixed; isolation: isolate; box-sizing: border-box;
-    width: min(540px, calc(var(--portrait-width) - 18px));
-    max-width: calc(100vw - 18px); max-height: calc(100dvh - 28px);
-    margin: auto; padding: 58px var(--modal-pad) 35px;
+    width: var(--modal-width);
+    max-width: calc(100vw - 18px); max-height: var(--modal-max-height);
+    margin: auto; padding: calc(var(--modal-unit) * 174) var(--modal-pad) calc(var(--modal-unit) * 126);
     border: 0; border-radius: 24px; background: transparent;
     color: #fff1dd; box-shadow: none; overflow-x: hidden; overflow-y: auto;
     scrollbar-width: thin; scrollbar-color: #c79765 #362029;
 }
-dialog:not(.room-page)::before {
+/* The frame caps keep their original proportions. Only the plain middle changes height. */
+dialog:not(.room-page):where(:not(#live-detail-dialog)) {
+    min-height: min(calc(var(--modal-cap-top) + var(--modal-cap-bottom) + clamp(52px, calc(var(--modal-width) * .16), 84px)), var(--modal-max-height));
+    background-image: url('./assets/ui/dialog-v2/frame-top.webp'),
+        url('./assets/ui/dialog-v2/frame-bottom.webp'), url('./assets/ui/dialog-v2/frame-body.webp');
+    background-position: center top, center bottom, center top calc(var(--modal-cap-top) - 1px);
+    background-size: 100% var(--modal-cap-top), 100% var(--modal-cap-bottom),
+        100% calc(100% - var(--modal-cap-top) - var(--modal-cap-bottom) + 2px);
+    background-repeat: no-repeat;
+}
+#live-detail-dialog::before {
     content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    border-style: solid; border-width: 104px 28px 45px;
-    border-image-source: url('./assets/ui/dialog-v1/rose-glass-panel.webp');
-    border-image-slice: 320 90 140 fill; border-image-repeat: stretch;
 }
 dialog:not(.room-page)::backdrop { background: #1b0c1ca8; backdrop-filter: blur(5px); }
 dialog:not(.room-page) > :is(header, .market-header) {
@@ -246,9 +258,14 @@ dialog:not(.room-page) select { font-size: 12px; }
 #growth[data-room='free'] .free-tiers { grid-column: 1 / -1; }
 #odds-dialog[open] { display: flex; flex-direction: column; overflow: hidden; }
 #odds-list { overflow: auto; min-height: 0; padding: 2px; scrollbar-width: thin; }
-#action-confirm #action-confirm-message { text-align: center; margin: 14px 4px 22px; font-size: 14px; }
-#action-confirm .dialog-actions { grid-template-columns: 1fr 1.7fr; gap: 10px; }
-#action-confirm .primary { font-size: 14px; min-height: 44px; }
+#action-confirm[open] { display: flex; flex-direction: column; }
+#action-confirm #action-confirm-message { text-align: center; margin: 4px 4px 18px; font-size: clamp(13px, 3.5vw, 16px); }
+#action-confirm .dialog-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: center; gap: 10px; margin-top: auto; }
+#action-confirm .dialog-actions button { min-height: 44px; padding-inline: 6px; }
+#action-confirm .dialog-actions .primary {
+    height: auto; aspect-ratio: 1200 / 340; padding-inline: 17% 3%;
+    font-size: clamp(13px, 3.2vw, 17px); background-size: contain;
+}
 .shell[data-screen='free'] .stage-title { inset: calc(var(--u) * 12) 9% auto; height: calc(var(--u) * 25); background: url('./assets/ui/dialog-v1/free-title.webp') center / contain no-repeat; }
 .shell[data-screen='free'] .stage-title > * { visibility: hidden; }
 .shell[data-screen='free'] > .action-bar { width: 80%; }
@@ -264,7 +281,6 @@ dialog:not(.room-page) select { font-size: 12px; }
     #odds-dialog { padding-bottom: 48px; }
 }
 @media (max-width: 380px), (max-height: 700px) {
-    dialog:not(.room-page) { padding: 52px 23px 30px; }
     dialog:not(.room-page) > :is(header, .market-header) { min-height: 48px; margin-bottom: 14px; gap: 4px; }
     #play-settings .settings-list > label { min-height: 40px; font-size: 12px; }
     #live-detail-dialog #lesson { padding-left: 78px; }
