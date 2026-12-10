@@ -136,7 +136,7 @@
 .shell[data-screen="live"] #primary[data-long-label="true"] { font-size: max(13px,calc(var(--u) * 3.7)); }
 .shell[data-screen="live"] #primary::before { display: none; }
 .shell[data-screen="live"] #live-auto-anchor { height: 100%; display: flex; align-items: center; }
-.shell[data-screen="live"] #live-auto-anchor button {
+.shell[data-screen="live"] #auto-pack {
     height: 100%; width: 100%; min-height: 44px; padding: 0 6% 0 32%;
     background: url('./assets/ui/live-r7/secondary.webp') center / 100% auto no-repeat;
     border: 0; border-radius: 0; box-shadow: none; font-size: max(10px,calc(var(--u) * 2.35));

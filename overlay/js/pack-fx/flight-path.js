@@ -9,7 +9,7 @@ export function orbitPose(index, age, space) {
     const angle = -Math.PI / 2 - index * Math.PI * 2 / 5 + Math.max(0, t - .18) * 2.2;
     const radius = Math.min(space.width * .25, space.height * .18) * smooth(.16, .65, t);
     const ring = { x: space.width * .5 + Math.cos(angle) * radius, y: space.height * .44 + Math.sin(angle) * radius * .3 };
-    const sourceY = space.mouthY + space.cardHeight * .26;
+    const sourceY = space.mouthY + space.cardHeight * .34;
     return { x: space.mouthX * (1 - u) + ring.x * u,
         y: sourceY * (1 - u) + ring.y * u - Math.sin(Math.PI * u) * space.cardHeight * .45,
         z: Math.sin(angle) * 90 * u, rx: 7 * u, ry: 180 - Math.cos(angle) * 24 * u, rz: -Math.cos(angle) * 8 * u,

@@ -9,24 +9,25 @@ export function createLightJet() {
             for (const g of growth)
                 g.reset();
         lastProgress = jet.progress;
-        const unit = jet.packWidth / 100, left = width * .5 - jet.packWidth * .5, tip = jet.direction > 0 ? jet.progress * 100 : 100 - jet.progress * 100;
+        const opening = jet.released >= 0;
+        const unit = jet.packWidth / 100, left = (opening ? jet.x : width * .5) - jet.packWidth * .5, tip = jet.direction > 0 ? jet.progress * 100 : 100 - jet.progress * 100;
         for (let i = 0; i < 32; i++)
             growth[i].to = (jet.released >= 0 || (jet.direction > 0 ? (i + .5) / 32 * 100 < tip : (i + .5) / 32 * 100 > tip)) ? 1 : 0;
         stepSprings(growth, dt);
-        const radius = 45, reach = Math.max(35, jet.y / unit + 26), sway = Math.sin(time * .9) * 1.5;
+        const radius = 45, reach = clamp(jet.y / unit + 26, 35, opening ? 100 : Infinity), sway = Math.sin(time * .9) * 1.5;
         const carry = jet.released < 0 ? 0 : 45 * jet.released * jet.released / (jet.released + .25);
-        const tail = jet.released < 0 ? 0 : reach * Math.pow(clamp((jet.released - .35) / .55, 0, 1), 2);
+        const remaining = opening ? 1 - Math.pow(clamp((jet.released - .35) / .45, 0, 1), 2) : 1;
         const edges = Array.from({ length: 33 }, (_, i) => { const x = 3 + 94 * i / 32, angle = Math.atan2(x - 50, radius); return { x, ux: Math.sin(angle), uy: -Math.cos(angle), phase: i * .35 }; });
         const point = (i, d) => { const e = edges[i], k = Math.min(1, d / 90); const wave = (.4 + 2 * k) * Math.sin(((d - carry) / 22 - time * 1.4) * Math.PI * 2 + e.phase) + sway * k; return [left + (e.x + e.ux * d - e.uy * wave) * unit, jet.y + (e.uy * d + e.ux * wave) * unit]; };
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
         ctx.globalAlpha = jet.strength * .58;
         for (let i = 0; i < 32; i++) {
-            const len = reach * Math.max(0, growth[i].x);
-            if (len <= tail + 2)
+            const len = reach * Math.max(0, growth[i].x) * remaining;
+            if (len <= 2)
                 continue;
             const a = [], b = [];
-            for (let d = tail; d < len; d += 3.5) {
+            for (let d = 0; d < len; d += 3.5) {
                 a.push(point(i, d));
                 b.push(point(i + 1, d));
             }

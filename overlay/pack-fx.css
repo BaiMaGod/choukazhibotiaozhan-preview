@@ -12,6 +12,7 @@
 .prism-pouch-front::after { content:''; position:absolute; inset:0; border-radius:inherit; box-shadow:inset 2px 0 2px #fff8d477,inset -3px 0 5px #26142966; background:linear-gradient(90deg,#fff2c233,transparent 8% 91%,#2b142b55); }
 .prism-pouch-back { background-image:linear-gradient(110deg,#f7ecc9,#6b6069 12%,#fbf1d8 24%,#958b93 47%,#e6dccd 65%,#6b6274); transform:translateZ(-3px); }
 .prism-pouch-lip { background:linear-gradient(90deg,#fffef3,#ffd66b 25%,#ffffff 45%,#9bdcfa 75%,#fdf5df); transform:translateZ(2px); }
+.prism-pouch-mouth { position:absolute; left:50%; width:0; height:0; }
 .prism-strip { position:absolute; inset:0; transform-style:preserve-3d; z-index:5; }
 .prism-strip-segment { position:absolute; inset:0; transform-style:preserve-3d; }
 .prism-strip-face,.prism-strip-lining { position:absolute; inset:0; backface-visibility:hidden; background-image:var(--pouch-art); background-size:100% 100%; }

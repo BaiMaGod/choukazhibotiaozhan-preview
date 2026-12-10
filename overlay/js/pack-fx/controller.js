@@ -22,6 +22,7 @@ export function createPrismPresentation(table, options = {}) {
     const stage = document.createElement('div');
     stage.className = 'prism-stage';
     root.append(stage);
+    const actionBar = table.parentElement?.querySelector(':scope > .action-bar');
     let pouch;
     let particles;
     const audio = options.audio ? createFoilAudio(options.audio) : undefined;
@@ -73,12 +74,36 @@ export function createPrismPresentation(table, options = {}) {
         const elapsed = Math.max(0, (now - last) / 1000), dt = Math.min(.05, elapsed);
         last = now;
         time += dt;
+        stepSprings([progress, zAngle, xAngle], dt);
+        if (phase === 'committing')
+            seamAge += elapsed;
+        const opening = phase === 'opening';
+        const lowMotion = reduced();
+        let fall = 0;
+        if (opening) {
+            openingAge += elapsed * playbackRate;
+            const t = Math.max(0, openingAge - .08);
+            fall = t * height * .65 + t * t * height * 2;
+        }
+        const packWidth = pouch?.el.offsetWidth ?? width * .45, packHeight = pouch?.el.offsetHeight ?? height * .8;
+        const shape = pouch?.render(progress.x, zAngle.x, xAngle.x, lowMotion ? 0 : time, fall);
+        const mouth = opening ? pouch?.mouth.getBoundingClientRect() : undefined;
+        const particleOrigin = mouth && root.getBoundingClientRect();
+        let mouthVisibility = 1;
+        if (mouth && particleOrigin) {
+            const controls = table.dataset.liveSize !== undefined ? actionBar?.getBoundingClientRect() : undefined;
+            const floor = controls?.height ? Math.min(particleOrigin.bottom, controls.top) : particleOrigin.bottom;
+            root.style.setProperty('--prism-floor-inset', `${particleOrigin.bottom - floor}px`);
+            mouthVisibility = clamp((floor - mouth.y) / Math.max(1, packHeight * .12), 0, 1);
+        }
         if (actors.length) {
             flightAge += elapsed * playbackRate;
             if (typeof innerWidth === 'number') {
                 flightSpace.width = innerWidth;
                 flightSpace.height = innerHeight;
             }
+            if (mouth)
+                trackFlightMouth(mouth);
             for (const actor of actors)
                 if (!actor.landed) {
                     if (actor.landing && actor.start && actor.animation) {
@@ -96,34 +121,25 @@ export function createPrismPresentation(table, options = {}) {
                     actor.el.dataset.side = Math.cos(actor.pose.ry * Math.PI / 180) > 0 ? 'front' : 'back';
                     actor.el.style.zIndex = actor.landing ? '300' : String(100 + Math.round(actor.pose.z));
                 }
-            if (flightAge > .35)
-                flight.style.clipPath = 'none';
         }
-        stepSprings([progress, zAngle, xAngle], dt);
-        if (phase === 'committing')
-            seamAge += elapsed;
         const dp = Math.max(0, progress.x - previousProgress);
         previousProgress = progress.x;
-        let fall = 0;
-        if (phase === 'opening') {
-            openingAge += elapsed * playbackRate;
-            const t = Math.max(0, openingAge - .08);
-            fall = t * height * .65 + t * t * height * 2;
-        }
-        const shape = pouch?.render(progress.x, zAngle.x, xAngle.x, reduced() ? 0 : time, fall);
-        const packWidth = pouch?.el.offsetWidth ?? width * .45, packHeight = pouch?.el.offsetHeight ?? height * .8;
         const tipX = width * .5 - packWidth * .5 + (shape?.tipX ?? 0) / 100 * packWidth;
         const tipY = height * .48 - packHeight * .5 + (shape?.tipY ?? 12) / 100 * packHeight;
         const tearing = phase === 'tearing' || phase === 'committing';
         if (tearing && dp > 0) {
             audio?.setRip(Math.pow(dp / Math.max(dt, .004) / 4, .6));
-            if (!reduced() && !reduceFlash)
+            if (!lowMotion && !reduceFlash)
                 particles?.emit(tipX, tipY, Math.min(4, Math.ceil(dp * 70)));
         }
         else
             audio?.setRip(0);
-        const jetStrength = reduced() || reduceFlash ? 0 : phase === 'opening' ? Math.max(0, 1 - openingAge / 1.1) : tearing ? progress.x * .7 : 0;
-        particles?.frame(dt, time, jetStrength > 0 ? { x: tipX, y: tipY, strength: jetStrength, packWidth, progress: progress.x, direction, released: phase === 'opening' ? openingAge : -1 } : undefined);
+        const jetStrength = lowMotion || reduceFlash ? 0 : opening ? Math.max(0, 1 - openingAge / .8) * mouthVisibility : tearing ? progress.x * .7 : 0;
+        particles?.frame(dt, time, jetStrength > 0 ? {
+            x: mouth && particleOrigin ? mouth.x - particleOrigin.x : tipX,
+            y: mouth && particleOrigin ? mouth.y - particleOrigin.y : tipY,
+            strength: jetStrength, packWidth, progress: progress.x, direction, released: opening ? openingAge : -1
+        } : undefined);
         root.dataset.progress = progress.x.toFixed(3);
         if (tearReady && (progress.x >= .985 || seamAge >= .35)) {
             progress.reset(1);
@@ -138,7 +154,7 @@ export function createPrismPresentation(table, options = {}) {
     function removeActors() { for (const actor of actors) {
         actor.el.remove();
         actor.slot?.classList.remove('prism-has-landed');
-    } actors = []; flight.hidden = true; }
+    } actors = []; flight.hidden = true; flight.style.removeProperty('clip-path'); }
     function cancelPlay(preserveActors = false) { rarityFx.clear(); delete flight.dataset.heroActive; for (const a of actors)
         delete a.el.dataset.hero; epoch++; const ready = tearReady; tearReady = undefined; ready?.(); for (const a of animations)
         a.cancel(); animations = []; if (!preserveActors)
@@ -159,6 +175,7 @@ export function createPrismPresentation(table, options = {}) {
         particles?.clear();
         root.hidden = true;
         table.classList.remove('prism-presenting');
+        flight.style.removeProperty('clip-path');
         setPhase(keepOrbit ? 'awaiting' : 'results');
         const done = finish;
         finish = undefined;
@@ -174,16 +191,24 @@ export function createPrismPresentation(table, options = {}) {
         const r = slot?.getBoundingClientRect();
         return { x: r ? r.left + r.width / 2 : flightSpace.width * .5, y: r ? r.top + r.height / 2 : flightSpace.height * .8, z: 0, rx: 0, ry: 0, rz: 0, scale: r ? Math.min(r.width / (flightSpace.cardHeight * .75), r.height / flightSpace.cardHeight) : .4 };
     }
-    function setupFlight(firstIndex = 0, restored = false) {
-        const box = table.getBoundingClientRect(), pw = pouch?.el.offsetWidth ?? width * .45, ph = pouch?.el.offsetHeight ?? height * .8;
+    // The cards live in viewport space. Sample the foil after it moves so the
+    // launch point and the mask that hides cards inside the pouch move with it.
+    function trackFlightMouth(mouth) {
+        flightSpace.mouthX = mouth.x;
+        flightSpace.mouthY = mouth.y;
+        flight.style.clipPath = `inset(0 0 ${Math.max(0, flightSpace.height - mouth.y)}px)`;
+    }
+    function setupFlight(firstIndex = 0, mouth) {
+        const box = table.getBoundingClientRect();
         const vw = typeof innerWidth === 'number' ? innerWidth : width, vh = typeof innerHeight === 'number' ? innerHeight : 640;
         const cardHeight = table.dataset.liveSize !== undefined
             ? Math.min(width * .33, height * .82)
             : Math.min(vh * .34, vw * .66);
-        flightSpace = { width: vw, height: vh, cardHeight, mouthX: box.left + width * .5, mouthY: box.top + height * .48 - ph * .38 };
-        flightAge = restored ? .8 : 0;
+        flightSpace = { width: vw, height: vh, cardHeight, mouthX: box.left + width * .5, mouthY: box.top + height * .48 };
+        flightAge = mouth ? 0 : .8;
         flight.hidden = false;
-        flight.style.clipPath = `polygon(0 0,100% 0,100% ${flightSpace.mouthY}px,0 ${flightSpace.mouthY}px)`;
+        if (mouth)
+            trackFlightMouth(mouth);
         for (let i = firstIndex; i < 5; i++) {
             const el = createCardView({ url: cardBackArt, rarity: 'N' });
             el.dataset.flightSlot = String(i);
@@ -307,10 +332,13 @@ export function createPrismPresentation(table, options = {}) {
             xAngle.reset(-26);
             pouch.setDirection(direction);
             pouch.flyStrip(direction);
+            const mouth = pouch.mouth.getBoundingClientRect();
             options.onSound?.('open');
-            if (!reduced() && !soft)
-                particles?.burst(width * .5, height * .22, '#ffd77b');
-            setupFlight();
+            if (!reduced() && !soft) {
+                const box = root.getBoundingClientRect();
+                particles?.burst(mouth.x - box.x, mouth.y - box.y, '#ffd77b');
+            }
+            setupFlight(0, mouth);
             if (reduced()) {
                 flight.hidden = true;
                 flightAge = .8;
@@ -332,10 +360,8 @@ export function createPrismPresentation(table, options = {}) {
             slot?.classList.add('card-in-flight');
             table.dataset.fxReveal = 'back';
             const index = slot ? Array.from(slot.parentElement?.children ?? []).indexOf(slot) : -1;
-            if (!actors.length) {
-                setupFlight(Math.max(0, index), true);
-                flight.style.clipPath = 'none';
-            }
+            if (!actors.length)
+                setupFlight(Math.max(0, index));
             const actor = actors.find(a => a.index === index && !a.landed) ?? actors.find(a => !a.landed);
             if (!actor) {
                 settle(current);

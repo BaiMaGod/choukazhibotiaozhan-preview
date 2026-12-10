@@ -12,6 +12,7 @@ export function createPouchView(host) {
     const back = part('prism-pouch-back', pouch);
     const front = part('prism-pouch-front', pouch);
     const lip = part('prism-pouch-lip', pouch);
+    const mouth = part('prism-pouch-mouth', pouch);
     const foil = part('prism-strip', pouch);
     const hint = part('prism-grab-hint', pouch);
     hint.textContent = '← 撕开封口 →';
@@ -31,17 +32,18 @@ export function createPouchView(host) {
         render(0, 0, 0, 0);
     }
     function render(progress, zAngle, xAngle, clock, fall = 0) {
+        const width = pouch.offsetWidth || 180;
         const p = clamp(progress, 0, 1);
         hint.style.opacity = p > .02 ? "0" : "1";
         const shape = tearShape(line, p, direction);
         front.style.clipPath = p > 0 ? shape.body : '';
         back.style.clipPath = p > 0 ? shape.body : '';
         lip.style.clipPath = p > 0 ? shape.lip : 'polygon(0 0,0 0,0 0)';
+        mouth.style.top = `${tearYAt(line, 50)}%`;
         pouch.style.setProperty('--foil-x', `${50 + Math.sin(clock * .8) * 13}%`);
         pouch.style.setProperty('--pouch-fall', `${fall}px`);
         foil.style.transformOrigin = `${shape.tipX}% ${shape.tipY}%`;
         foil.style.transform = `rotateZ(${zAngle * direction}deg) rotateX(${xAngle}deg)`;
-        const width = pouch.offsetWidth || 180;
         const sliceWidth = 100 / count;
         const active = clamp(Math.floor((direction > 0 ? shape.tipX - 1e-6 : shape.tipX) / sliceWidth), 0, count - 1);
         for (let i = 0; i < count; i++) {
@@ -71,7 +73,7 @@ export function createPouchView(host) {
         shadow.style.transform = `translate(-50%,-50%) scale(${1 + p * .04})`;
         return shape;
     }
-    return { el: pouch, shadow, setImage, render,
+    return { el: pouch, mouth, shadow, setImage, render,
         setDirection(value) { direction = value; },
         steer(slope, progress) { steerRemainingTear(line, slope, progress, direction); },
         reset() { line = createTearLine(); direction = 1; pouch.hidden = false; foil.classList.remove('prism-strip-flying'); render(0, 0, 0, 0); },
