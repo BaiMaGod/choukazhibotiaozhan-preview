@@ -1,6 +1,6 @@
 import { rules } from "./generated-rules.js";
 import { talentNode, talentOffer } from "./growth.js";
-import { roomButton, roomTab, roomTabs } from "./room-ui.js";
+import { roomButton, roomImage, roomTab, roomTabs } from "./room-ui.js";
 const branches = { draw: "抽卡", order: "订单", gift: "礼物", challenge: "挑战", tool: "道具", heat: "热度" };
 let branch = "draw";
 // Remember each branch's selected node without altering the underlying ranks.
@@ -12,10 +12,7 @@ const positions = [
 const skins = [0, 1, 2, 3, 4, 5, 6, 7, 8, 4, 5, 6];
 const asset = (name) => `./assets/ui/talents-v2/${name}.webp`;
 function icon(name, className) {
-    const image = new Image();
-    image.src = asset(name);
-    image.className = className;
-    image.alt = "";
+    const image = roomImage(asset(name), className);
     image.draggable = false;
     return image;
 }
@@ -102,14 +99,16 @@ export function renderTalentTree(container, profile, busy, send) {
         const tabs = roomTabs("天赋分系");
         tabs.classList.add("talent-tabs");
         for (const key of Object.keys(branches)) {
-            const tab = roomTab(branches[key], key === branch, () => {
+            const tab = roomTab("", key === branch, () => {
                 branch = key;
                 render();
                 container.querySelector(`[data-talent-branch="${key}"]`)?.focus({ preventScroll: true });
             });
             tab.dataset.talentBranch = key;
-            tab.setAttribute("aria-label", branches[key]);
-            tab.append(icon(`${key}-tab`, "talent-tab-art"));
+            const label = document.createElement("span");
+            label.className = "talent-tab-label";
+            label.textContent = branches[key];
+            tab.append(icon(`${key}-tab`, "talent-tab-art"), label);
             tabs.append(tab);
         }
         area.append(back, art, tree, detail, tabs);

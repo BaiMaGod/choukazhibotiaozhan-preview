@@ -1,7 +1,6 @@
 /* Approved six-theme talent composition; real nodes, costs and actions stay native. */
 .room-page[data-room="talents"] {
     --talent-hue: 0deg;
-    --talent-header: url('./assets/ui/talents-v2/draw-header.webp');
     --talent-surface: #9a285a;
     width: min(100vw, 667px); max-width: calc(100svh * 418 / 627);
     --u: min(1vw, 6.67px, calc(1svh * 418 / 62700));
@@ -26,8 +25,10 @@
     position: absolute; top: 3.86%; right: 1.67%; bottom: auto; width: 29.2%; height: 22.2%; pointer-events: auto;
 }
 .room-page[data-room="talents"] .market-header button {
-    width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; box-shadow: none; background: transparent;
-    color: transparent; text-shadow: none; border-radius: 999px;
+    width: 100%; height: 100%; min-height: 0; padding: 0 8% 0 32%; border: 0; box-shadow: none;
+    background: transparent; border-radius: 999px; color: #fff7eb;
+    font: 800 clamp(10px, 3.45cqw, 23px) / 1 system-ui; white-space: nowrap;
+    text-shadow: 0 1px 2px #240c26;
 }
 .room-page[data-room="talents"] .page-hud { display: none; }
 .room-page[data-room="talents"] #growth-list { display: block; height: 100%; margin: 0; padding: 0; }
@@ -101,9 +102,15 @@
 }
 .talent-restored .talent-tabs > button[data-talent-branch] {
     position: relative; min-height: 0; padding: 0; aspect-ratio: 59 / 64; border: 0; border-radius: 9px;
-    background: transparent; box-shadow: none; font-size: 0; color: transparent; text-shadow: none;
+    background: transparent; box-shadow: none; color: #fff9eb;
+    font: 800 clamp(10px, 3.13cqw, 20px) / 1 system-ui;
+    text-shadow: 0 1px 2px #251322;
 }
 .talent-tab-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.talent-tab-label {
+    position: absolute; inset: 62% 0 10%; display: grid; place-items: center;
+    white-space: nowrap; pointer-events: none;
+}
 .talent-restored .talent-tabs > button[aria-pressed="true"] { box-shadow: 0 0 8px #fff1bb; outline: 1px solid #fff1ac; outline-offset: -3px; }
 @media (min-height: 760px) { .talent-restored .talent-detail { min-height: 132px; } .talent-restored .talent-detail p { font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { .talent-restored .talent-node { transition: none; } }

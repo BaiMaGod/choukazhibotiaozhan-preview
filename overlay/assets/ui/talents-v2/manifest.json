@@ -11,14 +11,15 @@
       "crop": [
         0,
         0,
-        418,
+        416,
         207
       ],
       "pixels": [
-        418,
-        207
+        1254,
+        621
       ],
-      "sha256": "bd411f0b02792723408d350ba194e0d28ed38c2cfb87d85d3a7f6e1ff185e228"
+      "sha256": "d42f03513ac1c3781415774006cf4f29770294adcb293c8f747289def764b01d",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/draw-title.webp",
@@ -70,150 +71,160 @@
       "source": "approved-original",
       "crop": [
         166,
-        172,
-        254,
-        260
+        170,
+        258,
+        262
       ],
       "pixels": [
-        88,
-        88
+        368,
+        368
       ],
-      "sha256": "a927af457e4f5799a6f5ed59bf621a372fac581390985814c608b667b944b898"
+      "sha256": "5bc9e8429158d597c86552eaee99cce8a4f4d4755cfb6c2617d8652676043e29",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/draw-node-1.webp",
       "source": "approved-original",
       "crop": [
-        72,
+        73,
         234,
-        132,
+        133,
         294
       ],
       "pixels": [
-        60,
-        60
+        240,
+        240
       ],
-      "sha256": "3aa0514e28f0f4aae4d29b335d021bd226f01c428151cb6486410e375264060d"
+      "sha256": "3e5e9e559d48d420af99bce4d15ec39d5c288d925911197f7057bac66cfa4fa6",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/draw-node-2.webp",
       "source": "approved-original",
       "crop": [
-        295,
+        291,
         234,
-        355,
+        351,
         294
       ],
       "pixels": [
-        60,
-        60
+        240,
+        240
       ],
-      "sha256": "f66f924a325cc1d0d36de1648b76dc4719b7f5c795b0e36e0f7a801f87243187"
+      "sha256": "7c036108bb401cf2f261ead29f4bb64a60f70c7c0a62087189927c89b6b6e1de",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/draw-node-3.webp",
       "source": "approved-original",
       "crop": [
         41,
-        311,
-        99,
-        369
+        310,
+        101,
+        370
       ],
       "pixels": [
-        58,
-        58
+        240,
+        240
       ],
-      "sha256": "ba1983849c53f1f00339ff14bdd1ab38fb12beb8e97214076b1c6f160aab8b65"
+      "sha256": "537ca4df95335ce19cc822f5c5d5deee7502457ef571542237620fdd52083ca5",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/draw-node-4.webp",
       "source": "approved-original",
       "crop": [
         126,
-        303,
+        306,
         180,
-        357
+        360
       ],
       "pixels": [
-        54,
-        54
+        216,
+        216
       ],
-      "sha256": "aa4d8e80848f8878f78084aaa2247ab2606e45a84e16e3087b91fe43c31ff738"
+      "sha256": "ee1c5f64f00ee31a0441db06b576e2358a9208a3a63c9e34b263dc582b87522c",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/draw-node-5.webp",
       "source": "approved-original",
       "crop": [
-        249,
-        303,
-        303,
-        357
+        248,
+        306,
+        300,
+        358
       ],
       "pixels": [
-        54,
-        54
+        208,
+        208
       ],
-      "sha256": "1b8b3319667cb53eb558553d0c0230a9ee9822f0939b7a655639d31f8becb080"
+      "sha256": "02c6fd4376fdbdecf47d79f492f144cded94795351b69afe581d08027f8d52cc",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/draw-node-6.webp",
       "source": "approved-original",
       "crop": [
-        327,
+        323,
         311,
-        385,
-        369
+        383,
+        371
       ],
       "pixels": [
-        58,
-        58
+        240,
+        240
       ],
-      "sha256": "14d27f3abc79f62187dc38e11dc67a94147b56637d72f86d36f9d47552eb677a"
+      "sha256": "5eec92b8be77f88ccb912acd73e8bbfb3063c3d01a7f777e3a7d8c6ba45db05e",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/draw-node-7.webp",
       "source": "approved-original",
       "crop": [
-        117,
+        116,
         378,
-        171,
+        170,
         432
       ],
       "pixels": [
-        54,
-        54
+        216,
+        216
       ],
-      "sha256": "0e631bf48fe394211de1e7355484d6a9c855de89ebc09fce2f70d6ef30588320"
+      "sha256": "49c43f9f1b5424641d1b97bb0683a2ae12b4cc084ae75d77b2ce14a538eab965",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/draw-node-8.webp",
       "source": "approved-original",
       "crop": [
-        254,
-        376,
-        312,
-        434
+        257,
+        378,
+        311,
+        432
       ],
       "pixels": [
-        58,
-        58
+        216,
+        216
       ],
-      "sha256": "9b9d71c936a08c13bf6f155828e4c5bd36c7c2cd782741884bd36f82268bde80"
+      "sha256": "412e46fbb0ba9a2e0747d73445a9439f03d96c0c3cba23f5bef9185593412318",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/order-header.webp",
       "source": "approved-original",
       "crop": [
-        418,
+        420,
         0,
-        836,
+        834,
         207
       ],
       "pixels": [
-        418,
-        207
+        1254,
+        621
       ],
-      "sha256": "afc1ba476ba18c6836c6215933c84fcd7b86c6f710cbb75b2cb481139b2ddac2"
+      "sha256": "7c9bef0dee587b42620c4e13c0384344a8f0c46734e22d38935b1bc5eef5c186",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/order-title.webp",
@@ -264,106 +275,113 @@
       "path": "game/assets/ui/talents-v2/order-node-0.webp",
       "source": "approved-original",
       "crop": [
-        584,
-        172,
-        672,
-        260
+        583,
+        168,
+        677,
+        262
       ],
       "pixels": [
-        88,
-        88
+        376,
+        376
       ],
-      "sha256": "019100cb6a1f075cdb58c513a1a69b5334ddb8fe636a854f33edb4050f85a941"
+      "sha256": "6b6182337137cb2429cbda46deee40cfd45bc968474981271e06c40cf2674dbf",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/order-node-1.webp",
       "source": "approved-original",
       "crop": [
         490,
-        234,
-        550,
-        294
+        233,
+        552,
+        295
       ],
       "pixels": [
-        60,
-        60
+        248,
+        248
       ],
-      "sha256": "ec04745e814025d8db631d7d4f7098257f378b6ca98411ffe5bd415f0251c682"
+      "sha256": "2154198cc3addd5ceefa3cbda3c62d5e951e5591dde18a65f457913cc668bc04",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/order-node-2.webp",
       "source": "approved-original",
       "crop": [
-        713,
-        234,
-        773,
+        707,
+        232,
+        769,
         294
       ],
       "pixels": [
-        60,
-        60
+        248,
+        248
       ],
-      "sha256": "65d1b95db03927869df806f40484fe8b47ec8bd693e02e5aa96902c44f76b3c1"
+      "sha256": "3daa1ae4495e766732f72215672a7cc84ab87ff715a5169b9f45792602ac9ea6",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/order-node-3.webp",
       "source": "approved-original",
       "crop": [
-        459,
-        311,
-        517,
+        460,
+        309,
+        520,
         369
       ],
       "pixels": [
-        58,
-        58
+        240,
+        240
       ],
-      "sha256": "55c1938fb4972cfac321bcba135401c995e1ac8418360f1886c4493b1c13382c"
+      "sha256": "82571efd9b87cfd32410193abf1cf83fea192f673fee33cf286a930aa16d4c03",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/order-node-4.webp",
       "source": "approved-original",
       "crop": [
-        544,
-        303,
-        598,
-        357
+        545,
+        306,
+        597,
+        358
       ],
       "pixels": [
-        54,
-        54
+        208,
+        208
       ],
-      "sha256": "422bb5ffe6c23539013cbc4ebb21041561a71d5ed6d0ab98447c96db73f5d951"
+      "sha256": "fd264d5b7ff8ff79f45473182a61819e8142437354a2c7289daf32d4ffafb4c1",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/order-node-5.webp",
       "source": "approved-original",
       "crop": [
-        667,
-        303,
-        721,
-        357
+        662,
+        305,
+        716,
+        359
       ],
       "pixels": [
-        54,
-        54
+        216,
+        216
       ],
-      "sha256": "88e3797a2f39f187f0c7b73d659416f47666eebc516fa18d7e913e209e363368"
+      "sha256": "4f5dfbe5d41dd10c0dbda358a5ff13aa285c339888983ead79f38cba304ed38f",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/order-node-6.webp",
       "source": "approved-original",
       "crop": [
-        745,
+        740,
         311,
-        803,
-        369
+        800,
+        371
       ],
       "pixels": [
-        58,
-        58
+        240,
+        240
       ],
-      "sha256": "d813e1a2849ba291a49b754a55b2d2590e1211f2fcbbd1124be55ab64d5e6e4c"
+      "sha256": "477857a9cb4ec70831859df055d8b45d67f7c6a77b0a8e78a38510e0dde781ca",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/order-node-7.webp",
@@ -371,44 +389,47 @@
       "crop": [
         535,
         378,
-        589,
-        432
+        587,
+        430
       ],
       "pixels": [
-        54,
-        54
+        208,
+        208
       ],
-      "sha256": "7eb86dcaa07bae6935e26a13050d89d1896c6292330c048ac0bc3d150332e438"
+      "sha256": "9613d27ecd20811dd460f4f0785ef13934de3db40875e6100c7f7658f6d3d261",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/order-node-8.webp",
       "source": "approved-original",
       "crop": [
-        672,
-        376,
-        730,
-        434
+        673,
+        377,
+        727,
+        431
       ],
       "pixels": [
-        58,
-        58
+        216,
+        216
       ],
-      "sha256": "dfff2580c8ab41bd0e2216c83079725d45c7a14588a4c11889f9767413706e74"
+      "sha256": "5ac9ce498526a7e4566b0c6823f2941f6be2611757aae2c145b5cbf8229a9bbf",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/gift-header.webp",
       "source": "approved-original",
       "crop": [
-        836,
+        838,
         0,
         1254,
         207
       ],
       "pixels": [
-        418,
-        207
+        1254,
+        621
       ],
-      "sha256": "3674163909a2fa3f3905ce696cf73b4d472c09e6fd03937dfd438289467e610c"
+      "sha256": "a9bf78bac789783b1c891d45a15c2f91bbd6938c9149f548baf9ab3b06e4e080",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/gift-title.webp",
@@ -459,136 +480,145 @@
       "path": "game/assets/ui/talents-v2/gift-node-0.webp",
       "source": "approved-original",
       "crop": [
-        1002,
-        172,
-        1090,
-        260
+        1001,
+        169,
+        1093,
+        261
       ],
       "pixels": [
-        88,
-        88
+        368,
+        368
       ],
-      "sha256": "010275c151fc8c37a90609ab141ee48a23960b81e90291480d7145446bbb3ae6"
+      "sha256": "9a676935000c98e1f4b8bce08c63bbdd02c7bac561cb61d6565e94e5fa9bb9c6",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/gift-node-1.webp",
       "source": "approved-original",
       "crop": [
-        908,
-        234,
-        968,
-        294
+        909,
+        233,
+        969,
+        293
       ],
       "pixels": [
-        60,
-        60
+        240,
+        240
       ],
-      "sha256": "f0e3c234ca94aa554d6c76bde84e6491dddec241c2ad81071fe9f55558987552"
+      "sha256": "03e7cdc887a89f66cd730422cda1d9f8d1c10b8a7f61a047a9997697573a1bf0",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/gift-node-2.webp",
       "source": "approved-original",
       "crop": [
-        1131,
+        1127,
         234,
-        1191,
+        1187,
         294
       ],
       "pixels": [
-        60,
-        60
+        240,
+        240
       ],
-      "sha256": "f3854c9937182cae88894493e4422d12fc5445c36afac9a7055b0bb0321224c8"
+      "sha256": "cacd20c4336f871971663480df553f026baa6c979de91488968c9fc29a3ba9fb",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/gift-node-3.webp",
       "source": "approved-original",
       "crop": [
-        877,
-        311,
-        935,
-        369
+        878,
+        310,
+        938,
+        370
       ],
       "pixels": [
-        58,
-        58
+        240,
+        240
       ],
-      "sha256": "2084b32683c40058a02c017fce900c84bcb8028c2a4ef2cfb193d0d65987c773"
+      "sha256": "a6f2b066f26fb03bb1fb1c5806a8344c4f8dfe32bb489ef52bf3eac30d73813b",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/gift-node-4.webp",
       "source": "approved-original",
       "crop": [
-        962,
-        303,
+        964,
+        307,
         1016,
-        357
+        359
       ],
       "pixels": [
-        54,
-        54
+        208,
+        208
       ],
-      "sha256": "95c6c7c6bac18d22262798eef2402882f69d205dc684917bd40b1cfce8c0caeb"
+      "sha256": "29dea351927b2c70ca382748f9084b2cbffc1bd8b2776d0dabce22200cdd541c",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/gift-node-5.webp",
       "source": "approved-original",
       "crop": [
         1085,
-        303,
-        1139,
-        357
+        306,
+        1137,
+        358
       ],
       "pixels": [
-        54,
-        54
+        208,
+        208
       ],
-      "sha256": "bff0c72529fae9d80661bac94cb6c5bf4de2ddfac8bcb9436f2f4481a7d02a89"
+      "sha256": "f0e23422e3d39ee90b6797156585538e13d0382d5b82493ffd6d727a5f037e7d",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/gift-node-6.webp",
       "source": "approved-original",
       "crop": [
-        1163,
-        311,
-        1221,
-        369
+        1160,
+        310,
+        1220,
+        370
       ],
       "pixels": [
-        58,
-        58
+        240,
+        240
       ],
-      "sha256": "131ed95207ec80f28575df18089da1edf325f87e29e7aadf5fc52affa9622882"
+      "sha256": "f73a70945ed331d98b3860cc1db840b527279a038a4bcdff341cc2b35403a3e7",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/gift-node-7.webp",
       "source": "approved-original",
       "crop": [
-        953,
-        378,
-        1007,
-        432
+        954,
+        377,
+        1008,
+        431
       ],
       "pixels": [
-        54,
-        54
+        216,
+        216
       ],
-      "sha256": "7f31330105d7f1102f9b3ccd348959245ad18bb4507ae54b8545880a4c4dc482"
+      "sha256": "53a457f2cbbc3bfda56214f70d70872867313c21ac06afeb3c4387ed15c8b194",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/gift-node-8.webp",
       "source": "approved-original",
       "crop": [
-        1090,
-        376,
-        1148,
-        434
+        1093,
+        378,
+        1147,
+        432
       ],
       "pixels": [
-        58,
-        58
+        216,
+        216
       ],
-      "sha256": "89929f91a221d768cfd679c8e16e33f09b2e97afdca6d67e8c7a71a3f176eb47"
+      "sha256": "cbc79751242f9e78273540ea63311c6f308b41695dbfddbb416d8bc5c6110b31",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/challenge-header.webp",
@@ -596,14 +626,15 @@
       "crop": [
         0,
         635,
-        418,
+        416,
         834
       ],
       "pixels": [
-        418,
-        199
+        1254,
+        597
       ],
-      "sha256": "36ee5d2da4023d070e34790644f70cd08242607d41cb5d133909af7b69171722"
+      "sha256": "5f0b3e7d8728d998182f96e766021ee395408c6743bc726a6d71f28471f42d96",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/challenge-title.webp",
@@ -654,151 +685,161 @@
       "path": "game/assets/ui/talents-v2/challenge-node-0.webp",
       "source": "approved-original",
       "crop": [
-        166,
-        799,
-        254,
+        167,
+        795,
+        259,
         887
       ],
       "pixels": [
-        88,
-        88
+        368,
+        368
       ],
-      "sha256": "a26ba8998f6a5db9ac867cb596549dcf73a9ec2a2599e8e684cd9d367c40ba18"
+      "sha256": "98cf25d8ddcd516d6082e8b29c6cfb677e80aa13d242382a1f605e4e6feea269",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/challenge-node-1.webp",
       "source": "approved-original",
       "crop": [
-        72,
-        861,
+        70,
+        856,
         132,
-        921
+        918
       ],
       "pixels": [
-        60,
-        60
+        248,
+        248
       ],
-      "sha256": "451fc850eeb4ad9744e0bacd40661ea08e05eaf7be18580131e49b5e9d9db279"
+      "sha256": "f655327d8890432fa00c1992408ce0bd34a43b0d2065f6d289d3de3d22d9e03f",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/challenge-node-2.webp",
       "source": "approved-original",
       "crop": [
         295,
-        861,
+        856,
         355,
-        921
+        916
       ],
       "pixels": [
-        60,
-        60
+        240,
+        240
       ],
-      "sha256": "5205fafb4d30e73fe74d3961cacdd9711243cb5f974021c299d6521c11b26dbe"
+      "sha256": "742be37e3ea56699c53e6a32c66f5be5346d4e53a55894b72ba6b51d02a05e76",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/challenge-node-3.webp",
       "source": "approved-original",
       "crop": [
-        41,
-        938,
-        99,
-        996
+        40,
+        933,
+        102,
+        995
       ],
       "pixels": [
-        58,
-        58
+        248,
+        248
       ],
-      "sha256": "0308cd81c8c1b8f087db1e8f7ff7384ffed8a1e88b32ae1a74fcf2a4f0181206"
+      "sha256": "dbd22d907986f840e664658bff77c19c4a1c4d71d88feb0fe288d319eeb2fcf2",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/challenge-node-4.webp",
       "source": "approved-original",
       "crop": [
-        126,
-        930,
-        180,
-        984
+        125,
+        926,
+        181,
+        982
       ],
       "pixels": [
-        54,
-        54
+        224,
+        224
       ],
-      "sha256": "c72b61f91a43c8b06db4830882e752f5387a2aacf7820947e55cb112478fbc54"
+      "sha256": "25ee437ab7ac4f0897f27524465c6a97eafa1afd13adb2aa0ecfb2e0404d476f",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/challenge-node-5.webp",
       "source": "approved-original",
       "crop": [
-        249,
-        930,
-        303,
-        984
+        248,
+        929,
+        300,
+        981
       ],
       "pixels": [
-        54,
-        54
+        208,
+        208
       ],
-      "sha256": "4735da7ceb4eaa5ec1686191111454180a553ce20e969022a11fc1b49985014f"
+      "sha256": "ae0268d375ddee0c22c0c6df5e3917f9de91c2dcdbfdb30af83f1ef5b5d0e747",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/challenge-node-6.webp",
       "source": "approved-original",
       "crop": [
-        327,
-        938,
-        385,
-        996
+        324,
+        933,
+        384,
+        993
       ],
       "pixels": [
-        58,
-        58
+        240,
+        240
       ],
-      "sha256": "eff44c8e5dbe5145472bce2193da167e2daa22fc6b45d1f3dadd721381eba2dc"
+      "sha256": "7c0c3a8f8b7137b04c3482e41cc133d961b2b6abe78d73051fe95111fd5d294e",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/challenge-node-7.webp",
       "source": "approved-original",
       "crop": [
-        117,
-        1005,
-        171,
-        1059
+        116,
+        1000,
+        170,
+        1054
       ],
       "pixels": [
-        54,
-        54
+        216,
+        216
       ],
-      "sha256": "4e4b137b3236f7a899f6810acae6dea6d5d8fb5b3543ef02fc4e4714a37ad79e"
+      "sha256": "4086efc1c9cfcb60979defccff9d6753726942b093a13cbe6ab22b9a817f954e",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/challenge-node-8.webp",
       "source": "approved-original",
       "crop": [
-        254,
+        255,
         1003,
-        312,
-        1061
+        309,
+        1057
       ],
       "pixels": [
-        58,
-        58
+        216,
+        216
       ],
-      "sha256": "f7d3235985c4f5d98893bdf9b406aec3626e9c93093fea176c7a890e72681de1"
+      "sha256": "b4a42b5712ada6150cce5ce992d1412705be1dda10648d3ac2df6367e000daeb",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/tool-header.webp",
       "source": "approved-original",
       "crop": [
-        418,
+        420,
         635,
-        836,
+        834,
         834
       ],
       "pixels": [
-        418,
-        199
+        1254,
+        597
       ],
-      "sha256": "9d54cdca1a1c610fdd07bd5ca25287b38e0bd756854d255e88a06a73d05132b0"
+      "sha256": "4a6617c90bbe71d146bc4024bdad1386bfd702b038f115d05d7ba4eb7fbecf46",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/tool-title.webp",
@@ -849,151 +890,161 @@
       "path": "game/assets/ui/talents-v2/tool-node-0.webp",
       "source": "approved-original",
       "crop": [
-        584,
-        799,
-        672,
-        887
+        583,
+        792,
+        677,
+        886
       ],
       "pixels": [
-        88,
-        88
+        376,
+        376
       ],
-      "sha256": "6665407ba55a6694cae17ad4b2ed4a826169571f86153ef16d76086c2b3db7ab"
+      "sha256": "9b11eebdc8d8d9f422c948cd485d699ca22ba9b0e8d4bd824b60d0126164ae60",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/tool-node-1.webp",
       "source": "approved-original",
       "crop": [
-        490,
-        861,
-        550,
-        921
+        491,
+        856,
+        551,
+        916
       ],
       "pixels": [
-        60,
-        60
+        240,
+        240
       ],
-      "sha256": "7f5672714edbc953ae57c92c630d23820a7212aa1cec209e0ce32c7a7234fd5f"
+      "sha256": "ca94531163ff294e1e57630317eccbbfa3ca2e50593c9d061aa94f7b16d772df",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/tool-node-2.webp",
       "source": "approved-original",
       "crop": [
-        713,
-        861,
-        773,
-        921
+        711,
+        856,
+        771,
+        916
       ],
       "pixels": [
-        60,
-        60
+        240,
+        240
       ],
-      "sha256": "d9d1bd28f6bf2bb7d480d2f4130ab62f0ee98c9f33abd4a5426e02b163518c21"
+      "sha256": "570ff0d8d2485ab05dda7f0e87a178e0876931af375cec64bbc43913970e048f",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/tool-node-3.webp",
       "source": "approved-original",
       "crop": [
-        459,
-        938,
-        517,
-        996
+        460,
+        931,
+        522,
+        993
       ],
       "pixels": [
-        58,
-        58
+        248,
+        248
       ],
-      "sha256": "6e61c4d9b2ff1b1173b47c8472f583c264a9b894fcb9832f644d72da01b6550d"
+      "sha256": "6b3d6b09f071ff255eb1d5569071ed04b3eb413d34e88471911b91b40d12b7d8",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/tool-node-4.webp",
       "source": "approved-original",
       "crop": [
         544,
-        930,
+        927,
         598,
-        984
+        981
       ],
       "pixels": [
-        54,
-        54
+        216,
+        216
       ],
-      "sha256": "425222844a691fc3463d410ca5b7f1dc3ac3cf4c5496005ca367ac8c3f1b8b48"
+      "sha256": "917ff334ad9da228d05899a0a916c22890128dd6f62a89c219c98e87402b0e12",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/tool-node-5.webp",
       "source": "approved-original",
       "crop": [
-        667,
-        930,
-        721,
-        984
+        663,
+        925,
+        717,
+        979
       ],
       "pixels": [
-        54,
-        54
+        216,
+        216
       ],
-      "sha256": "b3c40cdc69861e5e74ae3ed3f2006f16dfdac033173d1c165bbd4f624bd185e6"
+      "sha256": "5b2ffb57ab2e3d7dadd657a3605fc720d4162074d42dae6671352e2c0df3e56e",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/tool-node-6.webp",
       "source": "approved-original",
       "crop": [
-        745,
-        938,
-        803,
-        996
+        739,
+        934,
+        797,
+        992
       ],
       "pixels": [
-        58,
-        58
+        232,
+        232
       ],
-      "sha256": "75beae0574baa7df362ffa29e00fbc2d840453daf2a5b01eed76ba99f96d73f5"
+      "sha256": "b5354daecce28f12bacb2ac002b568ed3b4a3395134b4139bc18963cb07a23a2",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/tool-node-7.webp",
       "source": "approved-original",
       "crop": [
         535,
-        1005,
+        1001,
         589,
-        1059
+        1055
       ],
       "pixels": [
-        54,
-        54
+        216,
+        216
       ],
-      "sha256": "df812606ddc55ea8c3424ed667d96779acc372173c47ff3eba625f9a88f3c5ff"
+      "sha256": "722257518c13f9bd9b8eb147a06058f4759a8611802bb2fcc4f5172d1c4230d6",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/tool-node-8.webp",
       "source": "approved-original",
       "crop": [
-        672,
-        1003,
-        730,
-        1061
+        675,
+        999,
+        729,
+        1053
       ],
       "pixels": [
-        58,
-        58
+        216,
+        216
       ],
-      "sha256": "50e763eb12936bd9f946d2caae3cc52f56579f365b8d69048e07ddcbf0a75a07"
+      "sha256": "6ce41bea61c567193b8758f57fd921e46a9b5d2c6f822bc27c9d924f48b6585c",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/heat-header.webp",
       "source": "approved-original",
       "crop": [
-        836,
+        838,
         635,
         1254,
         834
       ],
       "pixels": [
-        418,
-        199
+        1254,
+        597
       ],
-      "sha256": "9d29e152f8cf1e4201e0b7b25dec40303f74eb30c304f35b0da331646a4017e1"
+      "sha256": "86c1838484deb13ce5113a5229613aa611d79987ea1030bbe19eb31646babf29",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/heat-title.webp",
@@ -1044,136 +1095,145 @@
       "path": "game/assets/ui/talents-v2/heat-node-0.webp",
       "source": "approved-original",
       "crop": [
-        1002,
-        799,
-        1090,
-        887
+        1005,
+        794,
+        1097,
+        886
       ],
       "pixels": [
-        88,
-        88
+        368,
+        368
       ],
-      "sha256": "4a857500ded571410b4cd1095cbc624f9dd4a8a005a2f8284f3665519c286db0"
+      "sha256": "2f05b54fe36313e2846c6a4cbf30ca96fc07b6f77074f65c875d004531bf5f29",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/heat-node-1.webp",
       "source": "approved-original",
       "crop": [
-        908,
-        861,
-        968,
-        921
+        911,
+        857,
+        971,
+        917
       ],
       "pixels": [
-        60,
-        60
+        240,
+        240
       ],
-      "sha256": "444fe2f87399a2571250717b7256701dbb8af09eb96e2af6c472794c3b59cd1b"
+      "sha256": "02248ad8ed9081cd4b7e6311eb7098e2f8b464abb1df32ec46e8c5742f6859a2",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/heat-node-2.webp",
       "source": "approved-original",
       "crop": [
-        1131,
-        861,
-        1191,
-        921
+        1129,
+        857,
+        1189,
+        917
       ],
       "pixels": [
-        60,
-        60
+        240,
+        240
       ],
-      "sha256": "7f24090be8b2b4a519dccf8617fe9ae1f8f408bbcc2b5e8a7d91bd603c167fc9"
+      "sha256": "39d0358383b4cb7f3fab4c4089b6a1de519b198b46339c1f42542198147088fc",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/heat-node-3.webp",
       "source": "approved-original",
       "crop": [
-        877,
-        938,
+        883,
         935,
-        996
+        941,
+        993
       ],
       "pixels": [
-        58,
-        58
+        232,
+        232
       ],
-      "sha256": "d2907b0486e43aa34e947c8e5a2aebcca476af492c16e144018b62256537333f"
+      "sha256": "72e9f7b4c9115e5d396b868c9eb76d9cf48c29816a50181e1843636d96e1f508",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/heat-node-4.webp",
       "source": "approved-original",
       "crop": [
         962,
-        930,
-        1016,
-        984
+        926,
+        1018,
+        982
       ],
       "pixels": [
-        54,
-        54
+        224,
+        224
       ],
-      "sha256": "6c5619ea12136d615f0c87a220642edf53df75a0bf7929da385bd4c50c253eba"
+      "sha256": "22f15cf373588c462f45e6234ed7d9b842401ddc38dee0da7b5a4a38d6a3b351",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/heat-node-5.webp",
       "source": "approved-original",
       "crop": [
-        1085,
-        930,
-        1139,
-        984
+        1083,
+        928,
+        1135,
+        980
       ],
       "pixels": [
-        54,
-        54
+        208,
+        208
       ],
-      "sha256": "ce4404b13c602759ec310770a2668e665ce9b5c5aad2d59c33264b308edbd5ed"
+      "sha256": "126f2b260e19d532fcb1c73dbaff0b67fe9660bbb74ac390864bed1942775a24",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/heat-node-6.webp",
       "source": "approved-original",
       "crop": [
-        1163,
-        938,
-        1221,
-        996
+        1159,
+        933,
+        1219,
+        993
       ],
       "pixels": [
-        58,
-        58
+        240,
+        240
       ],
-      "sha256": "e09adb6d02c51802eac07126096520042ae9bd6abcae28843e93825dee89a431"
+      "sha256": "1c3fce8acd62456be53b4ebf3fcd91cb4b648606f2659d405cae184c0df89de4",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/heat-node-7.webp",
       "source": "approved-original",
       "crop": [
-        953,
-        1005,
-        1007,
-        1059
+        956,
+        1001,
+        1010,
+        1055
       ],
       "pixels": [
-        54,
-        54
+        216,
+        216
       ],
-      "sha256": "111684e0a9d674ca822a6b3e0602391a49c34f3bbb121aef21b29c829759fda0"
+      "sha256": "a3a352bdbac27c450bc4f19c634a7e92a6f61a76e1da709b81ce8e55ad2af224",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/heat-node-8.webp",
       "source": "approved-original",
       "crop": [
-        1090,
-        1003,
+        1092,
+        1000,
         1148,
-        1061
+        1056
       ],
       "pixels": [
-        58,
-        58
+        224,
+        224
       ],
-      "sha256": "12bc06b3d61252b1537b80d7f1d20e5a267ede5f4b7f1f6de94cce28bcd6cc0e"
+      "sha256": "329bc7ae75fe4a0c356c0918e2f93ebf35fce30a7f1aca89fe2dcb65009a52b8",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/draw-tab.webp",
@@ -1185,10 +1245,11 @@
         624
       ],
       "pixels": [
-        59,
-        64
+        236,
+        256
       ],
-      "sha256": "ef66589b66ad0e9420243a7c540a58058a019e5faa40f47b6fd23b9a3443d405"
+      "sha256": "5c32480e1df68cd64a6d98229d2602945d7690e9c5da1acb7c2a1e8708336d89",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/order-tab.webp",
@@ -1200,10 +1261,11 @@
         624
       ],
       "pixels": [
-        59,
-        64
+        236,
+        256
       ],
-      "sha256": "6908491ebd11ef448f2d6a164b074d106d71c3d0c58b28151cb47aae10ce993c"
+      "sha256": "f45e0f766078f4ddd516d3c2c34fc71288f3b110dc94a1fc9d0ac7a583bb6524",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/gift-tab.webp",
@@ -1215,10 +1277,11 @@
         624
       ],
       "pixels": [
-        59,
-        64
+        236,
+        256
       ],
-      "sha256": "dd152c12a84ad29818cd2f6f2cd5ebafc44f3c64f7153f0eaf5eb8a282f356ec"
+      "sha256": "8e91df78fbd2fa501a55dedc2d1c4ddf66496c11e9fbb3f667c67c7ee9056516",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/challenge-tab.webp",
@@ -1230,10 +1293,11 @@
         624
       ],
       "pixels": [
-        59,
-        64
+        236,
+        256
       ],
-      "sha256": "38b0e8732ca7df49fb1a8a50a78f72d256b7c078ff434f7de5bb9655ec4f022e"
+      "sha256": "819856722b1a1d0f4fff45be6da6f1eac24a86f4be96ec53c3f73dbc8e55250e",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/tool-tab.webp",
@@ -1245,10 +1309,11 @@
         624
       ],
       "pixels": [
-        59,
-        64
+        236,
+        256
       ],
-      "sha256": "cff67fe4dda90c6289a28806130afe013c3c02e616af8836e209366990ec683b"
+      "sha256": "4108fd10ba0da3513c91eb769207f9c43adadacdd1ab58286483c556ce2701a2",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/heat-tab.webp",
@@ -1260,10 +1325,11 @@
         624
       ],
       "pixels": [
-        59,
-        64
+        236,
+        256
       ],
-      "sha256": "b281ef3aaf86749ba6949fcc5888610b3f08a93ea16faf792fae177344555893"
+      "sha256": "b234b1b07f7a2b98b03d4202fc5c51c94ddcd23c98993ded168dc632971abfb5",
+      "restoration": "realesrgan-x4plus-anime"
     },
     {
       "path": "game/assets/ui/talents-v2/tree.webp",
@@ -1295,5 +1361,6 @@
       ],
       "sha256": "6f991b2c160655f1e6508c75ae30672df96ee51f11bd09ac88b79b4287e8f7b2"
     }
-  ]
+  ],
+  "restoration_release": "https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.2.5.0"
 }
