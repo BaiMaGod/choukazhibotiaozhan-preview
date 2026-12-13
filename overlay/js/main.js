@@ -11,7 +11,8 @@ import { rules } from "./generated-rules.js";
 import { beijingDay, teachingView } from "./teaching.js";
 import { describeTeachingReward, teachingOrder, teachingRarities } from "./teaching-rules.js";
 import { availableStock, challengeProgress, completedTeachingOrder, openingAudience, recentRareCards } from "./business.js";
-import { drawOddsStages, themeFor, totalStock } from "./order-rules.js";
+import { drawOddsStages, starterStock, themeFor, totalStock } from "./order-rules.js";
+import { renderPrep } from "./prep.js";
 import { createScene } from "./scene.js";
 import { element } from "./dom.js";
 import { goalLabel, renderCandidates, renderMarket } from "./business-ui.js";
@@ -100,6 +101,8 @@ const rewards = element("rewards");
 const instruction = element("instruction");
 const errorPanel = element("error");
 const startConfirm = element("start-confirm");
+const prepDetail = element("prep-detail");
+let updatePrepStamina;
 const checkInMenu = element("home-check-in");
 const dailyMenu = element("home-daily");
 const homeBenefits = element("home-benefits");
@@ -442,6 +445,8 @@ function gold(milli) {
 }
 function renderStamina(now) {
     const { current, nextRecoveryAt } = teaching.stamina;
+    if (startConfirm.open)
+        updatePrepStamina?.(current);
     const display = element("stamina");
     display.textContent = `${current}/${rules.stamina.max}`;
     if (nextRecoveryAt === null)
@@ -818,7 +823,7 @@ function teachingPrimary() {
     const view = teachingView(teaching);
     const broadcast = teaching.broadcast;
     if (view.phase === "home" && !broadcast) {
-        showStartConfirm({ [rules.starter.id]: view.inventory }, "教学订单需要拆完 3 包并发货，之后可以下播。");
+        showStartConfirm(starterStock(view.inventory), view);
     }
     else if (broadcast) {
         const broadcastId = broadcast.id;
@@ -835,33 +840,12 @@ function teachingPrimary() {
             void commitTeaching({ type: "reveal", broadcastId, packId: view.pack.id, slot: view.pack.revealed });
     }
 }
-function showStartConfirm(stock, note) {
+function showStartConfirm(stock, profile) {
     startConfirm.returnValue = "";
-    const tiles = rules.themes.map(theme => {
-        const tile = document.createElement("div");
-        tile.className = "inventory-item";
-        const cover = packImage(theme.id);
-        if (cover) {
-            cover.src = pouchArt(cover.src);
-            tile.append(cover);
-        }
-        const label = document.createElement("strong");
-        label.textContent = theme.name;
-        const count = document.createElement("span");
-        count.textContent = `${stock[theme.id] ?? 0} 包`;
-        tile.append(label, count);
-        return tile;
-    });
-    element("prep-inventory").replaceChildren(...tiles);
-    const total = Object.values(stock).reduce((sum, count) => sum + count, 0);
-    element("prep-count").textContent = `${total} 包`;
-    element("prep-stamina").textContent = total ? `消耗 ${rules.stamina.spend} 点` : "不扣体力";
-    element("start-stock").textContent = total ? "开播后可按订单与挑战拆包。" : "库存为 0 包，请先到卡包商店进货。";
-    element("start-rules").textContent = note;
-    element("confirm-start").disabled = !total || teaching.stamina.current < rules.stamina.spend;
-    installPageHud(startConfirm, showSettings);
+    updatePrepStamina = renderPrep({ stock, wallet: profile.wallet, fans: profile.fans, stamina: teaching.stamina.current,
+        tutorial: !teaching.business }, showSettings);
     startConfirm.showModal();
-    startConfirm.scrollTop = 0;
+    element("prep-inventory").scrollLeft = 0;
 }
 element("restart-live").onclick = async () => {
     if (!ready || busy)
@@ -877,6 +861,7 @@ element("restart-live").onclick = async () => {
         primary.click();
 };
 startConfirm.onclose = () => {
+    updatePrepStamina = undefined;
     if (startConfirm.returnValue !== "start")
         return;
     const id = crypto.randomUUID();
@@ -1772,7 +1757,7 @@ function businessPrimary(profile) {
         return;
     }
     if (!live) {
-        showStartConfirm(profile.stock, "带入全部未拆库存。");
+        showStartConfirm(profile.stock, profile);
         return;
     }
     if (live.report)
@@ -2006,7 +1991,7 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("popstate", () => {
     if (!ready || isDemo)
         return;
-    const dialog = [document.querySelector("#action-confirm"), cardDetails, archiveMenu, settingsMenu, oddsMenu, growth, market, startConfirm, checkInMenu, dailyMenu, homeBenefits, liveDrawer.dialog].find(item => item?.open);
+    const dialog = [document.querySelector("#action-confirm"), cardDetails, archiveMenu, settingsMenu, oddsMenu, growth, market, prepDetail, startConfirm, checkInMenu, dailyMenu, homeBenefits, liveDrawer.dialog].find(item => item?.open);
     if (!dialog && !(liveRunning() || teaching.business?.free))
         return;
     if (!history.state?.ssrLive)
@@ -2158,6 +2143,8 @@ function blockCloud(error) {
         growth.close();
     if (market.open)
         market.close();
+    if (prepDetail.open)
+        prepDetail.close();
     if (startConfirm.open)
         startConfirm.close();
     for (const dialog of [cardDetails, archiveMenu, pauseMenu, settingsMenu, oddsMenu, checkInMenu, dailyMenu, homeBenefits, liveDrawer.dialog])

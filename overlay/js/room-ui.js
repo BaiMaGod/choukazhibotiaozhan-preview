@@ -20,9 +20,17 @@ export function packImage(theme, className = "") {
     const path = rules.art.packs[theme];
     return path ? roomImage(path, className) : undefined;
 }
+// The shop and the preparation shelf use the same illustrated packaging.
+const shopPackNames = {
+    sun: "sun", night: "night", breeze: "river", cloud: "sky", star: "post", moon: "forest", garden: "garden",
+};
+export function shopPackArt(theme) {
+    return `./assets/ui/shop-pack-${shopPackNames[theme]}-v2.webp`;
+}
 export function cardImage(card, className = "") {
     const path = rules.art.cards[card.id];
-    if (!path) return;
+    if (!path)
+        return;
     const image = roomImage(path, className, card.name);
     image.dataset.rarity = card.rarity;
     return image;
@@ -35,18 +43,18 @@ export function roomTabs(label) {
     return tabs;
 }
 export function roomTab(label, active, activate) {
-    const button = roomButton(label, ()=>{
+    const button = roomButton(label, () => {
         const group = button.closest(".room-tabs");
         const groupLabel = group?.getAttribute("aria-label");
         const left = group?.scrollLeft ?? 0;
         activate();
-        if (!group || group.isConnected || !groupLabel) return;
-        const next = Array.from(document.querySelectorAll(".room-tabs")).find((tabs)=>tabs.getAttribute("aria-label") === groupLabel);
+        if (!group || group.isConnected || !groupLabel)
+            return;
+        const next = Array.from(document.querySelectorAll(".room-tabs"))
+            .find(tabs => tabs.getAttribute("aria-label") === groupLabel);
         if (next) {
             next.scrollLeft = left;
-            next.querySelector('[aria-pressed="true"]')?.focus({
-                preventScroll: true
-            });
+            next.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
         }
     });
     button.setAttribute("aria-pressed", String(active));
@@ -59,9 +67,9 @@ export function installPageHud(dialog, showSettings) {
     const profile = element("profile").cloneNode(true);
     profile.querySelector("#coins")?.setAttribute("data-page-wallet", "");
     profile.querySelector("#fans")?.setAttribute("data-page-fans", "");
-    profile.querySelectorAll("small").forEach((item)=>item.remove());
-    profile.querySelectorAll("[id]").forEach((item)=>item.removeAttribute("id"));
-    host.querySelectorAll("[id]").forEach((item)=>item.removeAttribute("id"));
+    profile.querySelectorAll("small").forEach(item => item.remove());
+    profile.querySelectorAll("[id]").forEach(item => item.removeAttribute("id"));
+    host.querySelectorAll("[id]").forEach(item => item.removeAttribute("id"));
     profile.removeAttribute("id");
     const settings = roomButton("⚙", showSettings);
     settings.setAttribute("aria-label", "设置");

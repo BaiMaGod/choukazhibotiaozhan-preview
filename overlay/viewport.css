@@ -112,15 +112,10 @@ dialog { max-height: calc(100dvh - var(--safe-top, 0px) - var(--safe-bottom, 0px
 /* Page headers and navigation stay in view while catalogues scroll inside. */
 .room-page[open] { display: flex; flex-direction: column; overflow: hidden; max-height: 100dvh; }
 .room-page > * { flex-shrink: 0; }
-#growth-list, #archive-cards, #market-list, .prep-content { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+#growth-list, #archive-cards, #market-list { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 #archive-cards { margin-block: 8px; }
 #archive-preview { max-height: 22dvh; overflow: auto; }
 #growth[data-room="talents"] #growth-list { overflow: hidden; }
-#start-confirm > form { display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto; min-height: 0; flex: 1; }
-#start-confirm .page-hero { min-height: 0; height: auto; padding-top: calc(var(--u) * 12.5); }
-#start-confirm .inventory-panel { min-height: 0; max-height: 28dvh; overflow: auto; }
-#start-confirm .prep-lower { min-height: 0; max-height: 25dvh; overflow: auto; }
-#start-confirm .dialog-actions { min-height: 48px; margin-top: 6px; }
 @media (max-height: 600px) {
     .shell[data-screen="live"] { grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 116px) auto auto; }
     .shell[data-screen="live"] .live-panels .lesson { padding: 4px; }
