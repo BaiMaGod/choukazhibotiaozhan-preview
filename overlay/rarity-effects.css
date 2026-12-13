@@ -855,9 +855,83 @@
 
 /* The existing flight actors (z=80) always paint over these independent lights. */
 .pack-rarity-effects { position:fixed; inset:0; z-index:79; pointer-events:none; overflow:hidden; contain:layout style; }
+.pack-rarity-effects[data-effect="flash"] .rco-fx-play { opacity: .42; }
+.pack-rarity-effects .rco-fx-pillar {
+    top: var(--rco-fx-y);
+    height: min(calc(3.4 * var(--rco-fx-u)), calc(60vh / var(--rco-fx-up, 1)));
+    translate: -50% -50%; transform-origin: center;
+    mask-image: linear-gradient(transparent, #000 36% 64%, transparent);
+}
 @media(prefers-reduced-motion:reduce){.pack-rarity-effects{display:none!important}}
 
 /* Dim the stage while retaining the same five 3D flight actors. */
 .pack-rarity-matte { position:fixed; inset:0; z-index:78; background:#100a22; pointer-events:none; }
 .prism-flight[data-hero-active='true'] .prism-flight-card:not([data-hero='true']) .prism-card-back { filter:brightness(.42) saturate(.6); }
 @media(prefers-reduced-motion:reduce){.pack-rarity-matte{display:none!important}}
+body:has(.shell.soft-light) > :is(.pack-rarity-matte,.pack-rarity-effects) { display: none; }
+
+/* Keep the accent at the edge of the real result, even after a skip or reload
+   when the slot has a flat image instead of a landed 3D card. */
+#pack-table[data-paused="true"] { --prism-play-state: paused; }
+:is(.prism-result,.prism-card)[data-rarity="SR"] {
+    --rim-color: #bf83ff; --rim-accent: #f3caff; --rim-period: 4.4s;
+}
+:is(.prism-result,.prism-card)[data-rarity="SSR"] {
+    --rim-color: #ffb126; --rim-accent: #fff1a1; --rim-period: 3.6s;
+}
+:is(.prism-result,.prism-card)[data-rarity="UR"] {
+    --rim-color: #a783ff; --rim-accent: #73faff; --rim-period: 3s;
+}
+.shell[data-screen] #pack-table[data-pack-state="revealed"] #slots li.prism-result.prism-rare {
+    overflow: visible;
+    border-color: var(--rim-accent);
+    box-shadow: 0 0 0 1px var(--rim-color), 0 0 calc(var(--u) * 2) var(--rim-color), 0 3px 6px #31102b88;
+}
+.prism-rare > img { border-radius: inherit; }
+.prism-rare > strong { border-bottom-left-radius: inherit; border-bottom-right-radius: inherit; }
+.prism-rare > .prism-result-foil { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+    /* The mask stays fixed. Only the light behind it rotates, never the card. */
+    @supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
+        .shell:not(.soft-light) #pack-table.prism-rarity-fx #slots li.prism-rare:not(.card-in-flight) > .prism-result-foil,
+        .shell:not(.soft-light) #pack-table.prism-rarity-fx ~ #card-detail .prism-card:is([data-rarity="SR"],[data-rarity="SSR"],[data-rarity="UR"]) .prism-clearcoat {
+            display: block;
+            z-index: 6;
+            inset: -1px; padding: clamp(2px, 4%, 5px); overflow: hidden;
+            border-radius: inherit; background: none; box-shadow: none; opacity: 1;
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+        }
+        .shell:not(.soft-light) #pack-table.prism-rarity-fx #slots li.prism-rare:not(.card-in-flight) > .prism-result-foil::before,
+        .shell:not(.soft-light) #pack-table.prism-rarity-fx ~ #card-detail .prism-card:is([data-rarity="SR"],[data-rarity="SSR"],[data-rarity="UR"]) .prism-clearcoat::before {
+            content: ""; position: absolute; inset: -50% -85%;
+            background: repeating-conic-gradient(transparent 0deg 72deg, var(--rim-color) 126deg,
+                var(--rim-accent) 156deg, white 166deg 174deg, transparent 180deg);
+            animation: prism-rim-turn var(--rim-period) linear infinite;
+            animation-play-state: var(--prism-play-state, running);
+        }
+    }
+    .shell:not(.soft-light) #pack-table.prism-rarity-fx #slots li.prism-rare:not(.card-in-flight)::after {
+        content: ""; position: absolute; pointer-events: none; z-index: 7;
+        inset: auto -12% 85%; height: 48%;
+        background:
+            radial-gradient(ellipse 3% 31% at 12% 67%, white 15%, var(--rim-accent) 36%, transparent),
+            radial-gradient(ellipse 16% 6% at 12% 67%, white 15%, var(--rim-accent) 36%, transparent),
+            radial-gradient(circle at 12% 67%, white 2%, var(--rim-color) 4%, transparent 15%),
+            radial-gradient(ellipse 2% 18% at 85% 43%, white 20%, var(--rim-accent) 45%, transparent),
+            radial-gradient(ellipse 10% 4% at 85% 43%, white 20%, var(--rim-accent) 45%, transparent),
+            radial-gradient(circle at 20% 27%, white 1%, var(--rim-accent) 2%, transparent 4%),
+            radial-gradient(circle at 95% 76%, white 1%, var(--rim-accent) 2%, transparent 5%);
+        box-shadow: none;
+        animation: prism-rim-star var(--rim-period) ease-in-out infinite;
+        animation-play-state: var(--prism-play-state, running);
+    }
+}
+@keyframes prism-rim-turn { to { transform: rotate(1turn); } }
+@keyframes prism-rim-star {
+    0%, 48%, 100% { transform: translateY(8%); opacity: .28; }
+    18% { transform: translateY(-12%) rotate(-5deg); opacity: 1; }
+    72% { transform: translateY(-5%) rotate(6deg); opacity: .96; }
+}

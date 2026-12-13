@@ -304,18 +304,26 @@
     background: url('./assets/ui/live-r7/footer-desk.webp') center / 100% 100% no-repeat;
 }
 .shell[data-screen="live"] #live-tools-bar button { background-position: center calc(var(--u) * .3); }
-.shell[data-screen="live"] #pack-table { --rare-center: calc(13.56% + var(--rare-slot) * 18.22%); }
+.shell[data-screen="live"] #pack-table {
+    --rare-center: calc(13.56% + var(--rare-slot) * 18.22%);
+    /* The row is 9% above the desk edge. Each 3:4 card is 16.12 units wide. */
+    --rare-top: calc(9% + var(--u) * 22.5);
+}
+.shell[data-screen="live"] #pack-table:not([data-fx-phase="results"])[data-live-rare]::after,
+.shell[data-screen="live"] #pack-table:not([data-fx-phase="results"]) #live-rarity-sticker { visibility: hidden; }
 .shell[data-screen="live"] #pack-table[data-fx-phase="results"][data-live-rare]::after {
-    --rare-center: calc(13.56% + var(--rare-slot) * 18.22%); top: -10%;
-    background: linear-gradient(90deg,transparent 31%,#fff5c56e 31.5%,#fffadbbb 32%,transparent 32.8%,transparent 48%,#fff7c3a6 49%,#fffde7eb 50%,#ffdf7b8c 51%,transparent 52%,transparent 65%,#fff5c57a 65.7%,transparent 66.5%),url('./assets/ui/live-rare-rays-v3.webp') center / 100% 100% no-repeat;
+    --rare-center: inherit;
+    inset: auto auto 0 calc(var(--rare-center) - 17%); width: 34%; aspect-ratio: 3/4;
+    transform-origin: 50% 87%;
+    mask-image: linear-gradient(transparent, #000 15% 94%, transparent);
 }
 #live-rare-cat { display: none; }
 .shell[data-screen="live"] #pack-table[data-fx-phase="results"][data-live-rare] #live-rare-cat {
-    display: block; position: absolute; z-index: 8; pointer-events: none; top: -6%; left: calc(var(--rare-center) - 4.3%);
+    display: block; position: absolute; z-index: 8; pointer-events: none; bottom: var(--rare-top); left: calc(var(--rare-center) - 4.3%);
     width: 8.6%; height: auto; object-fit: contain; filter: drop-shadow(0 0 3px #fff6a8);
 }
 .shell[data-screen="live"] #live-rarity-sticker {
-    width: 14%; height: calc(var(--u) * 7.3); top: -6%; left: clamp(2%,calc(var(--rare-center) + 10%),84%);
+    width: 14%; height: calc(var(--u) * 7.3); top: auto; bottom: var(--rare-top); left: clamp(2%,calc(var(--rare-center) + 10%),84%);
     display: grid; place-items: center; padding: 0 0 calc(var(--u) * .9) calc(var(--u) * .8); border: 0; border-radius: 0; box-shadow: none;
     background: url('./assets/ui/live-r7/rare-bubble.webp') center / contain no-repeat; transform: none;
     font-size: max(13px,calc(var(--u) * 3.3)); font-weight: 850;
@@ -325,7 +333,32 @@
 .shell[data-screen="live"] #pack-table:is([data-live-rare-slot="3"],[data-live-rare-slot="4"]) #live-rarity-sticker { left: calc(var(--rare-center) - 22%); transform: scaleX(-1); }
 .shell[data-screen="live"] #pack-table:is([data-live-rare-slot="3"],[data-live-rare-slot="4"]) #live-rarity-sticker > span { transform: scaleX(-1) rotate(9deg); }
 .shell[data-screen="live"] #pack-table[data-fx-phase="results"] #slots li[data-featured] { transform: skewX(var(--tilt,0deg)) translateY(-3%) scale(1.07); }
+.shell[data-screen="live"] #pack-table[data-fx-phase="results"][data-live-rare="UR"]::after,
+.shell[data-screen="live"] #pack-table[data-fx-phase="results"] #slots li[data-featured][data-rarity="UR"]::before {
+    filter: hue-rotate(215deg);
+}
+.shell[data-screen="live"] #pack-table[data-fx-phase="results"] #slots li[data-featured][data-rarity="UR"] > strong {
+    color: #d8ffff; -webkit-text-stroke-color: #58428f; text-shadow: 0 2px 2px #38135d, 0 0 5px #4d1b76;
+}
 .shell.soft-light[data-screen="live"] #pack-table[data-fx-phase="results"][data-live-rare]::after { opacity: .3; }
+@media (prefers-reduced-motion: no-preference) {
+    .shell[data-screen="live"]:not(.soft-light) #pack-table.prism-rarity-fx[data-fx-phase="results"][data-live-rare]::after {
+        animation: live-rare-light 2.8s ease-in-out infinite alternate;
+        animation-play-state: var(--prism-play-state, running);
+    }
+    .shell[data-screen="live"]:not(.soft-light) #pack-table.prism-rarity-fx[data-fx-phase="results"][data-live-rare] #live-rare-cat {
+        animation: live-rare-peek 2.4s ease-in-out infinite;
+        animation-play-state: var(--prism-play-state, running);
+    }
+}
+@keyframes live-rare-light {
+    from { opacity: .56; transform: scale(.88, .94); }
+    to { opacity: 1; transform: scale(1.07, 1.05); }
+}
+@keyframes live-rare-peek {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50% { transform: translateY(-16%) rotate(5deg); }
+}
 
 .live-balance-more,.live-currency-info { display: none; }
 .live-detail-content > .live-currency-info { display: block; }

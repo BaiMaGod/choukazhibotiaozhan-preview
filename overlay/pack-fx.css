@@ -44,6 +44,20 @@
 .prism-card[data-rarity='UR'] { --card-metal:#d3c6ff; --prism-light:#c4b4ff; }
 .prism-card[data-rarity='SSR'] .prism-holo,.prism-card[data-rarity='UR'] .prism-holo { opacity:.57; background-image:repeating-conic-gradient(from 12deg at 50% 37%,#fff6 0deg 2deg,transparent 3deg 12deg),repeating-linear-gradient(112deg,#ff75a8 0%,#ffd166 5%,#9eff87 10%,#66e3ff 15%,#9c8aff 20%,#ff75a8 25%); }
 .prism-card[data-rarity='UR'] .prism-holo { background-size:210% 210%,400% 400%; }
+/* Leave the illustration at the centre clear, including flat (single image) cards. */
+.prism-card:is([data-rarity="SR"],[data-rarity="SSR"],[data-rarity="UR"]) .prism-holo {
+    opacity: .23;
+    mask-image: radial-gradient(ellipse, transparent 28%, #0004 55%, #000 85%);
+}
+.prism-card:is([data-rarity="SR"],[data-rarity="SSR"],[data-rarity="UR"]) .prism-glare { opacity: .18; }
+.prism-flight-card[data-hero] .prism-clearcoat { background: none; }
+.prism-flight-card[data-hero][data-side="front"] .prism-card-subject { opacity: 1; transition: transform .5s; }
+.prism-flight-card[data-hero] .prism-card-face {
+    box-shadow: 0 0 0 1.5px var(--card-metal), 0 0 12px var(--prism-light), 0 5px 18px #150e2ccc;
+}
+.prism-flight-card[data-hero] .prism-card-caption { container-type: inline-size; gap: 2%; }
+.prism-flight-card[data-hero] .prism-card-caption > * { font-size: clamp(8px, 12cqw, 19px); }
+.prism-flight-card[data-hero] .prism-card-caption span { color: var(--card-metal); font-weight: 800; }
 .prism-card-caption { position:absolute; z-index:6; left:3%; right:3%; bottom:2%; padding:3% 4%; display:flex; justify-content:space-between; gap:4px; border-radius:5px; background:#24162fea; border:1px solid var(--card-metal); color:#fff2d4; font-size:clamp(10px,1.6vw,19px); line-height:1.2; transform:translateZ(3px); }
 .prism-card-caption b { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .prism-card-subject { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; transform:translateZ(20px); filter:drop-shadow(0 4px 5px #17082255); opacity:0; transition:opacity .12s,transform .5s; }
@@ -105,7 +119,8 @@
 .prism-flight[hidden] { display:none!important; }
 .prism-flight-card { left:0; top:0; }
 .prism-flight[data-paused='true'] * { animation-play-state:paused!important; }
-.shell #slots li.prism-has-landed > :is(img,.prism-result-foil) { visibility:hidden; }
+.shell #slots li.prism-has-landed > img { visibility:hidden; }
+.shell #slots li.prism-has-landed:not(.prism-rare) > .prism-result-foil { visibility:hidden; }
 .shell #slots li .prism-card.prism-landed { left:0; top:0; position:absolute; border-radius:inherit; transform:none; will-change:auto; }
 .prism-landed .prism-card-caption { display:none; }
 /* Result-slot image rules must not hide the persistent card's own art. */

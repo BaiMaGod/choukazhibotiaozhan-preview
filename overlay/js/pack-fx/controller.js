@@ -12,7 +12,9 @@ export const revealDuration = { N: 720, R: 800, SR: 1600, SSR: 2400, UR: 3100 };
 export function createPrismPresentation(table, options = {}) {
     // Slow playback is confined to the isolated five-grade sample QA route.
     const qaParams = typeof location === 'undefined' ? undefined : new URLSearchParams(location.search);
-    const rarityFx = createRarityEffects(qaParams?.get('rarityFx') !== '0');
+    const enhanced = qaParams?.get('rarityFx') !== '0';
+    const rarityFx = createRarityEffects(enhanced);
+    table.classList.toggle('prism-rarity-fx', enhanced);
     const playbackRate = qaParams?.get('demo') === '1' && qaParams.get('fxSlow') === '1' ? .25 : 1;
     const root = document.createElement('div');
     root.className = 'pack-presentation prism-fx';
@@ -224,7 +226,7 @@ export function createPrismPresentation(table, options = {}) {
     }
     function completeTear() { if (phase === 'committing' || phase === 'opening' || phase === 'revealing')
         return; drag = undefined; progress.to = 1; setPhase('committing'); audio?.setRip(0); options.onOpen?.(); start(); }
-    function syncSealed(url, key, enabled) {
+    function syncSealed(url, key, enabled, fullyRevealed = false) {
         if (!url || !enabled) {
             if (phase === 'sealed' || phase === 'tearing') {
                 drag = undefined;
@@ -232,6 +234,9 @@ export function createPrismPresentation(table, options = {}) {
                 setPhase('hidden');
                 stop();
             }
+            // A skipped or restored pack has no final flight to enter the results phase.
+            if (fullyRevealed && phase === 'hidden')
+                setPhase('results');
             return;
         }
         ensure();
@@ -383,7 +388,7 @@ export function createPrismPresentation(table, options = {}) {
             actor.landing = true;
             actor.slot = slot;
             actor.el.style.zIndex = '300';
-            actor.show = !soft && !reduced() && qaParams?.get('rarityFx') !== '0' ? REVEAL_SHOWS[rarity] : undefined;
+            actor.show = !soft && !reduced() && enhanced ? REVEAL_SHOWS[rarity] : undefined;
             const legacyDuration = { N: 720, R: 800, SR: 1100, SSR: 1600, UR: 2100 }[rarity];
             actor.start = { ...actor.pose };
             actor.startAge = flightAge;
@@ -439,30 +444,28 @@ export function createPrismPresentation(table, options = {}) {
         void waitAnimations(current, kind === 'rip');
         await promise;
     }
-    function setPaused(value) { if (value === paused)
-        return; paused = value; root.dataset.paused = String(value || document.hidden); flight.dataset.paused = String(value || document.hidden); if (value) {
-        stop();
-        for (const a of animations)
-            a.pause();
+    function syncPause() {
+        const suspended = paused || document.hidden;
+        table.dataset.paused = root.dataset.paused = flight.dataset.paused = String(suspended);
+        if (suspended) {
+            stop();
+            for (const a of animations)
+                a.pause();
+        }
+        else {
+            for (const a of animations)
+                a.play();
+            if (phase !== 'results' || actors.some(a => !a.landed))
+                start();
+        }
     }
-    else if (!document.hidden) {
-        for (const a of animations)
-            a.play();
-        start();
+    function setPaused(value) { if (value !== paused) {
+        paused = value;
+        syncPause();
     } }
-    const visibility = () => { root.dataset.paused = String(paused || document.hidden); flight.dataset.paused = String(paused || document.hidden); if (document.hidden) {
-        stop();
-        for (const a of animations)
-            a.pause();
-    }
-    else if (!paused) {
-        for (const a of animations)
-            a.play();
-        start();
-    } };
-    document.addEventListener('visibilitychange', visibility);
+    document.addEventListener('visibilitychange', syncPause);
     return { play, clear, syncSealed, pointerDown, pointerMove, pointerEnd, failOpen, setPaused,
         skip(id) { skippedPack = id; clear(); }, skipped: (id) => skippedPack === id,
-        destroy() { rarityFx.destroy(); destroyed = true; clear(); observer?.disconnect(); audio?.dispose(); pouch?.destroy(); particles?.destroy(); document.removeEventListener('visibilitychange', visibility); root.remove(); flight.remove(); },
+        destroy() { rarityFx.destroy(); destroyed = true; clear(); observer?.disconnect(); audio?.dispose(); pouch?.destroy(); particles?.destroy(); document.removeEventListener('visibilitychange', syncPause); table.classList.remove('prism-rarity-fx'); delete table.dataset.paused; root.remove(); flight.remove(); },
         get state() { return { phase, progress: progress.to, packId, particles: particles?.count ?? 0, rarityEffects: rarityFx.count, actors: actors.length, landed: actors.filter(a => a.landed).length }; } };
 }

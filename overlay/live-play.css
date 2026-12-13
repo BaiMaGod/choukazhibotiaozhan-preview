@@ -20,7 +20,9 @@
 .shell[data-screen="live"] #pack-table #gesture[data-enabled="true"] { left: 29%; right: 29%; top: 0; bottom: auto; width: auto; height: 30%; min-height: 44px; z-index: 9; }
 .shell[data-screen="live"] #pack-table .prism-fx { overflow: visible; }
 .shell[data-screen="live"] #pack-table .prism-fx[data-phase="opening"] { clip-path: inset(-100vmax -100vmax var(--prism-floor-inset,0px)); }
-body:has(.shell[data-screen="live"]) > .prism-flight { z-index: 4; }
+/* Keep the pouch launch below the controls. During a rare reveal the flight
+   must use its normal stacking level above both the matte and the lights. */
+body:has(.shell[data-screen="live"]) > .prism-flight:not([data-hero-active]) { z-index: 4; }
 .shell[data-screen="live"] > .action-bar { position: relative; z-index: 6; grid-row: 4; grid-column: 1; grid-template-columns: minmax(0,1fr) 27%; }
 .shell[data-screen="live"] > .action-bar #live-pack-overview { display: none; }
 .shell[data-screen="live"] #primary {

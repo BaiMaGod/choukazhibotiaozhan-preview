@@ -155,7 +155,8 @@ let clearDetailTilt;
 let revealDue = 0;
 let musicTimer = 0;
 let musicIndex = 0;
-function updateSoundButton() {
+function applyFeedbackSettings() {
+    shell.classList.toggle("soft-light", settings.reduceFlash);
     const on = settings.packSound || settings.rewardSound;
     sound.textContent = on ? "音效开" : "音效关";
     sound.setAttribute("aria-pressed", String(on));
@@ -216,7 +217,7 @@ function saveSettings() {
         localStorage.setItem("ssr-live-settings-v1", JSON.stringify(settings));
     }
     catch { /* Session settings still apply. */ }
-    updateSoundButton();
+    applyFeedbackSettings();
     unlockSound();
     syncMusic();
 }
@@ -274,7 +275,10 @@ function renderPack(currentPack, settled, openable, focusSlot, themeId = rules.s
     }, -1);
     const sticker = element("live-rarity-sticker");
     const showLiveRare = shell.dataset.screen === "live" && featuredSlot >= 0;
-    table.toggleAttribute("data-live-rare", showLiveRare);
+    if (showLiveRare)
+        table.dataset.liveRare = cards[featuredSlot].rarity;
+    else
+        delete table.dataset.liveRare;
     table.style.setProperty("--rare-slot", String(featuredSlot));
     table.dataset.liveRareSlot = String(featuredSlot);
     sticker.hidden = !showLiveRare;
@@ -284,11 +288,13 @@ function renderPack(currentPack, settled, openable, focusSlot, themeId = rules.s
     slots.forEach((slot, index) => {
         const card = cards[index];
         slot.dataset.rarity = card?.rarity ?? "";
+        slot.classList.toggle("prism-rare", !!card && RARITIES.indexOf(card.rarity) >= 2);
         slot.toggleAttribute("data-featured", index === featuredSlot);
         slot.querySelector("strong").textContent = card?.rarity ?? "?";
         if (slot.dataset.card !== (card?.id ?? "")) {
             slot.dataset.card = card?.id ?? "";
-            slot.querySelector("img")?.remove();
+            // Only replace the fallback thumbnail. A landed card owns its own art layers.
+            slot.querySelector(":scope > img")?.remove();
             if (card) {
                 const face = cardImage(card);
                 if (face)
@@ -299,7 +305,7 @@ function renderPack(currentPack, settled, openable, focusSlot, themeId = rules.s
     });
     slots.forEach(decorateResult);
     canTear = openable && !busy;
-    presentation.syncSealed(!currentPack && url ? pouchArt(url) : undefined, themeId, canTear);
+    presentation.syncSealed(!currentPack && url ? pouchArt(url) : undefined, themeId, canTear, !!currentPack && cards.length === currentPack.cards.length);
     gesture.textContent = canTear ? "← 滑动撕开封口 →" : "";
     gesture.setAttribute("aria-label", "横向滑动卡包封口");
     gesture.dataset.enabled = String(canTear);
@@ -1640,9 +1646,12 @@ function renderBusiness(profile) {
             Object.keys(labels).filter(key => key in sources).map(key => `${labels[key]} ${sources[key]}`).join(" · ");
     }
     renderCandidates(profile, busy, sendBusiness);
-    element("pack-table").hidden = !task;
-    element("slots").hidden = !task;
-    renderPack(current ? { ...current, cards: finalCards(current.cards, current.upgraded), upgraded: undefined } : null, !!current && !opened && !choosing, canOpen, undefined, task?.order.themeId);
+    element("pack-table").hidden = !task && !profile.free;
+    element("slots").hidden = !task && !profile.free;
+    // Both modes share the same slots. Render only the active pack once per update.
+    if (!profile.free) {
+        renderPack(current ? { ...current, cards: finalCards(current.cards, current.upgraded), upgraded: undefined } : null, !!current && !opened && !choosing, canOpen, undefined, task?.order.themeId);
+    }
     if (task)
         element("pack-title").textContent = themeFor(task.order.themeId).name;
     renderBusinessTools(profile, canOpen);
@@ -1704,8 +1713,6 @@ function renderBusiness(profile) {
         const pack = free.pack;
         const revealing = !!pack && pack.revealed < 5;
         const complete = free.completed === free.quantity;
-        element("pack-table").hidden = false;
-        element("slots").hidden = false;
         renderPack(pack, !!pack && !revealing, !complete && !revealing, undefined, free.themeId);
         element("pack-title").textContent = themeFor(free.themeId).name;
         element("free-progress").textContent = `已入藏 ${free.completed}/${free.quantity} 包 · 今日已结算 ${teaching.daily.packIds.length} 包`;
@@ -2101,7 +2108,7 @@ sound.onclick = () => {
     settings.packSound = settings.rewardSound = !(settings.packSound || settings.rewardSound);
     saveSettings();
 };
-updateSoundButton();
+applyFeedbackSettings();
 skip.onclick = () => {
     const current = isDemo ? pack : currentGamePack();
     if (!current)
