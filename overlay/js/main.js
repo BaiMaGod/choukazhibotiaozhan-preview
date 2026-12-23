@@ -1,5 +1,5 @@
 import { createPackPresentation, nextRevealSlot } from "./pack-presentation.js";
-import { createCardView, decorateResult, attachCardTilt, prepareCardVisual, warmCardVisual } from "./pack-fx/card-view.js";
+import { createCardView, decorateResult, attachCardTilt, prepareCardVisual, warmCardFace, warmCardVisual } from "./pack-fx/card-view.js";
 import { cardVisual, pouchArt, cardBackArt } from "./pack-fx/resources.js";
 import { confirmAction } from "./confirmation.js";
 import { RARITIES, effectiveRarity, visibleCards } from "./pack.js";
@@ -9,27 +9,50 @@ import { TapCloud, PlatformFailure, currentTap, openShare, playRewardedAd, playR
 import { openPackStore, transactPack, transactTeaching } from "./save.js";
 import { rules } from "./generated-rules.js";
 import { beijingDay, teachingView } from "./teaching.js";
-import { describeTeachingReward, teachingOrder, teachingRarities } from "./teaching-rules.js";
-import { availableStock, challengeProgress, completedTeachingOrder, openingAudience, recentRareCards } from "./business.js";
+import { cardHeat, describeTeachingReward, teachingOrder, teachingRarities } from "./teaching-rules.js";
+import { availableStock, challengeProgress, completedTeachingOrder, liveIncome, openingAudience, recentRareCards } from "./business.js";
 import { drawOddsStages, starterStock, themeFor, totalStock } from "./order-rules.js";
 import { renderPrep } from "./prep.js";
 import { createScene } from "./scene.js";
 import { element } from "./dom.js";
-import { goalLabel, renderCandidates, renderMarket } from "./business-ui.js";
+import { goalLabel, renderCandidates, renderMarket, showShipment } from "./business-ui.js";
 import { rewardAllowed, rewardValid } from "./rewards.js";
 import { renderTalentTree } from "./talent-ui.js";
 import { hasSet, signInAmounts } from "./growth.js";
-import { cardImage, installPageHud, packImage, roomButton, roomTab, roomTabs } from "./room-ui.js";
+import { cardImage, installPageHud, syncPageHud, packImage, roomButton, roomTab, roomTabs } from "./room-ui.js";
 import { canUpgrade, finalCards, guaranteeFor, heldCoupons } from "./challenges.js";
 import { installLiveDrawer } from "./live-layout.js";
 import { renderLiveStock, renderLiveItems, rewardIcon } from "./live-backpack.js";
 import { renderLiveLedger } from "./live-ledger.js";
 import { glassesEvent, packEvents } from "./audience-events.js";
 import { createLiveActivity } from "./live-activity-ui.js";
+import { createLiveRewardEffects, rewardNumber } from "./live-rewards.js";
 const shell = document.querySelector(".shell");
 const liveDrawer = installLiveDrawer(shell, () => scheduleAuto());
 const liveInteractionTabs = Array.from(document.querySelectorAll(".live-interaction-tabs button"));
+function loadPageArt(selector) {
+    document.querySelectorAll(selector).forEach(image => {
+        if (!image.dataset.src)
+            return;
+        image.decoding = "async";
+        image.src = image.dataset.src;
+        delete image.dataset.src;
+    });
+}
+let warmingArt = false;
 function showScreen(screen) {
+    if (screen === "summary")
+        loadPageArt(".summary-neon");
+    if (screen === "live" && !warmingArt) {
+        warmingArt = true;
+        const warm = () => loadPageArt(".summary-neon, #market img[data-src]");
+        window.setTimeout(() => {
+            if ("requestIdleCallback" in window)
+                window.requestIdleCallback(warm, { timeout: 3000 });
+            else
+                setTimeout(warm, 1000);
+        }, 1500);
+    }
     if (shell.dataset.screen !== screen) {
         liveDrawer.close();
         if (screen === "home" || screen === "summary")
@@ -45,6 +68,7 @@ function showScreen(screen) {
             element("pause-play").before(autoButton);
             element("pack-table").append(element("skip"));
             liveActivity.hide();
+            liveRewards.clear();
         }
     }
     element("scene-title").textContent = {
@@ -83,6 +107,9 @@ function setLiveWaiting(waiting) {
     element("live-order-context").hidden = shell.dataset.screen !== "live" || waiting;
     const activity = element("live-activity");
     const panel = element("live-waiting-chat");
+    panel.hidden = shell.dataset.screen !== "live";
+    if (panel.hidden)
+        return;
     if (activity.parentElement !== panel) {
         panel.append(activity);
     }
@@ -130,7 +157,8 @@ try {
     settings = readSettings(localStorage);
 }
 catch { /* Use session defaults. */ }
-const liveActivity = createLiveActivity(() => settings.giftBanner && shell.dataset.screen === "live");
+const liveRewards = createLiveRewardEffects(shell);
+const liveActivity = createLiveActivity(() => settings.giftBanner && shell.dataset.screen === "live", liveRewards);
 const pauseMenu = element("play-pause");
 const settingsMenu = element("play-settings");
 const oddsMenu = element("odds-dialog");
@@ -145,6 +173,17 @@ const presentation = createPackPresentation(element("pack-table"), {
         presentation.failOpen(); },
     audio: { context: () => audio, enabled: () => settings.packSound },
     onSound: (kind, rarity) => playSound(kind, rarity),
+    onFlip: (actor, rarity, remaining, slot) => {
+        if (shell.dataset.screen !== "live")
+            return;
+        const profile = teaching.business;
+        const live = profile?.live;
+        // Use the same opening buffs as settlement. Only the visible grade is
+        // known here, before upgrades, criticals or audience reactions.
+        const prior = live ? live.rewards.slice(0, live.task?.pack?.openingRewards ?? live.rewards.length)
+            : teaching.broadcast.packs.slice(0, -1).map(pack => pack.reward);
+        liveRewards.flip(actor, rarity, cardHeat(rarity, prior, profile?.ranks), remaining, slot);
+    },
     card: (url, rarity) => {
         const id = Object.entries(rules.art.cards).find(([, path]) => path === url)?.[0];
         const def = id && rules.themes.flatMap(theme => [...theme.cards]).find(card => card.id === id);
@@ -455,9 +494,22 @@ function renderStamina(now) {
         updatePrepStamina?.(current);
     const display = element("stamina");
     display.textContent = `${current}/${rules.stamina.max}`;
+    const hint = element("home-hint");
+    const stock = teaching.business && totalStock(teaching.business.stock);
+    const tired = current < rules.stamina.spend;
+    const seconds = nextRecoveryAt === null ? 0 : Math.max(0, Math.ceil((nextRecoveryAt - now) / 1000));
+    const recovery = seconds ? ` · 距恢复 ${Math.floor(seconds / 60)}分${String(seconds % 60).padStart(2, "0")}秒` : "";
+    const energy = `体力 ${current}/${rules.stamina.max}${recovery}`;
+    const settingsInfo = document.getElementById("settings-resources");
+    if (settingsInfo)
+        settingsInfo.textContent = `${energy} · 库存 ${element("inventory").textContent}`;
+    const home = shell.dataset.screen === "home";
+    hint.hidden = !home && !(shell.dataset.screen === "summary" && tired);
+    hint.textContent = !teaching.business && home ? "先拆 3 包，发货下播后解锁经营"
+        : tired ? energy + (home ? stock ? " · 自由拆卡消耗库存" : " · 库存已空" : "")
+            : stock === 0 ? `库存已空 · ${shopHint(teaching.business)}` : `体力 ${current}/${rules.stamina.max} · 库存 ${stock} 包`;
     if (nextRecoveryAt === null)
         return;
-    const seconds = Math.max(0, Math.ceil((nextRecoveryAt - now) / 1000));
     const countdown = document.createElement("small");
     countdown.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
     display.append(countdown);
@@ -481,15 +533,16 @@ function renderTeaching() {
     element("restart-live").disabled = teaching.stamina.current < rules.stamina.spend;
     if (live) {
         const packs = teaching.broadcast?.packs ?? [];
-        const visits = packs.reduce((sum, pack) => sum + (pack.settledAt ? pack.interaction.visitors : 0), 0);
+        const completed = packs.filter(pack => pack.settledAt != null);
+        const visits = rules.audience.opening_new_visitors + completed.reduce((sum, pack) => sum + (pack.interaction.arrivals ?? 0), 0);
         const broadcast = teaching.broadcast;
         const sale = view.shipment?.saleGold ?? 0;
         renderLiveInteraction(visits, view.fans, view.giftCount, view.giftGrossMilli, view.online, String(view.heat), packs.flatMap(pack => visibleCards(pack)), 1, teachingOrder.saleGold, sale, Number(!!view.shipment));
-        renderLiveItems(packs.filter(pack => pack.settledAt != null).map(pack => pack.reward));
+        renderLiveItems(completed.map(pack => pack.reward));
         liveActivity.update(broadcast.id, [
-            ...packs.flatMap(pack => pack.settledAt != null ? packEvents(pack.id, pack.interaction) : []),
+            ...completed.flatMap(pack => packEvents(pack.id, pack.interaction)),
             ...(view.shipment?.sunglasses ? [glassesEvent(broadcast.id, "customer", view.shipment.sunglasses, view.shipment.giftMilli)] : []),
-        ]);
+        ], view.pack?.settledAt != null && !view.shipment ? view.pack : undefined);
         renderLiveStock({ [rules.starter.id]: view.inventory }, () => view.reserved);
         const completedOrder = completedTeachingOrder(teaching);
         renderLiveLedger(completedOrder ? [completedOrder] : [], { shipped: Number(!!view.shipment), saleGold: view.shipment?.saleGold ?? 0 });
@@ -524,6 +577,10 @@ function renderTeaching() {
     }
     const inPack = live && !view.shipment;
     const settledPack = view.pack?.settledAt != null;
+    const outcome = element("pack-outcome");
+    outcome.hidden = !inPack || !settledPack || nextTeachingPreview;
+    const gift = teachingOrder.mainGift + (view.bonusReached ? teachingOrder.bonusGift : 0);
+    outcome.textContent = `${view.completed}/3 包 · ${view.mainReached ? `SSR+ 达成 · 墨镜 ×${gift} 待结算` : "SSR+ 待达成 · 顾客卡记入图鉴"} ›`;
     const readyToOpen = inPack && view.completed < teachingRarities.length && view.completed === view.opened;
     element("profile").hidden = false;
     element("coins").textContent = String(view.wallet);
@@ -613,7 +670,7 @@ function renderLivePackOverview(themeId, progress, completed = 0, total = 0, obj
     meter.max = Math.max(1, total);
     meter.value = completed;
     element("live-order-context-title").textContent = `当前订单 · ${themeName}`;
-    element("live-order-context-progress").textContent = [progress, objective].filter(Boolean).join(" · ");
+    element("live-order-context-progress").textContent = [total ? `${completed}/${total} 包` : progress, objective].filter(Boolean).join(" · ");
 }
 function renderLiveEnd(taskActive) {
     const end = element("live-end");
@@ -622,8 +679,13 @@ function renderLiveEnd(taskActive) {
     end.setAttribute("aria-label", taskActive ? "下播暂不可用，当前任务未完成" : "下播");
 }
 function renderLiveInteraction(visits, fanChange, gifts, grossMilli, online, heat, cards, accepted, orderTotal, paid, shipped) {
-    element("live-audience").textContent = String(online);
-    element("live-heat").textContent = heat;
+    for (const [id, raw] of [["live-audience", String(online)], ["live-heat", heat]]) {
+        const stat = element(id);
+        stat.textContent = rewardNumber(raw, 4);
+        stat.title = raw;
+        stat.toggleAttribute("data-long", stat.textContent.length >= 4);
+        stat.setAttribute("aria-label", raw);
+    }
     element("live-visits").textContent = visits === undefined ? "无记录" : `${visits} 人次`;
     element("live-gross").textContent = gold(grossMilli);
     element("live-gift-count").textContent = `${gifts} 份`;
@@ -689,12 +751,28 @@ function renderReceiptHighlights(values) {
     }));
     panel.replaceChildren(heading, grid);
 }
+function renderIncome(income, fans, stock) {
+    const net = income.net;
+    const label = net === undefined ? "旧存档明细不全" : net < 0 ? `净亏 ${-net} 金币` : `净赚 ${net} 金币`;
+    const headline = element("receipt-income");
+    headline.hidden = false;
+    headline.textContent = `本场${label} · 粉丝 ${fans > 0 ? "+" : ""}${fans} · 余 ${stock} 包`;
+    const claims = teaching.business?.dailyClaims;
+    const count = teaching.daily.packIds.length;
+    const pending = rules.dailyMilestones.reduce((total, [threshold, amount]) => total + (count >= threshold && !(claims?.day === teaching.daily.date && claims.tiers.includes(threshold)) ? amount : 0), 0);
+    const button = element("receipt-daily");
+    button.hidden = pending === 0;
+    button.textContent = `今日已拆 ${count} 包 · 去领取 ${pending} 金币 ›`;
+    element("receipt-note").textContent = "顾客的卡记入图鉴，自己拆的卡放进收藏";
+    element("receipt").scrollTop = 0;
+}
 function renderReceipt(view) {
     const receipt = element("receipt");
     receipt.hidden = !view.shipment || view.phase === "home";
     if (receipt.hidden || !view.shipment)
         return;
     const { shipment, settlement } = view;
+    element("receipt-daily").hidden = element("receipt-income").hidden = !settlement;
     if (settlement) {
         shell.dataset.settlement = "normal";
         renderSummaryChat(view.comments, view.giftCount);
@@ -708,26 +786,32 @@ function renderReceipt(view) {
         ["客户墨镜", `${shipment.sunglasses} 个`, "gift"],
         ["系统成功奖", `+${shipment.systemGold} 金币 · +${shipment.fans} 粉丝`, "fans"],
     ];
-    if (settlement)
-        rows.push(["礼物到账", `+${settlement.giftNetGold} 金币`, "coins"], ["粉丝增长", `+${view.fans}`, "fans"], ["最终余额", `${view.wallet} 金币`, "wallet"]);
     const cards = settlement ? teaching.broadcast?.packs.flatMap(pack => pack.cards) ?? [] : [];
     const rare = recentRareCards(cards);
-    renderReceiptRows(settlement ? [
-        ["本场热度", String(view.heat), "heat"], ["订单总额", `${shipment.saleGold} 金币`, "coins"],
-        ["礼物毛额", gold(view.giftGrossMilli), "gift"],
-        ["礼物到账", `+${settlement.giftNetGold} 金币`, "split"],
-        ["最终余额", `${view.wallet} 金币`, "wallet"], ["粉丝增长", `+${view.fans}`, "fans"],
-        ["稀有卡回顾", `${rare.length} 张`, "cards"], ["新集齐套组", "0 套", "sets"],
-    ] : rows, settlement ? rows.filter(([label]) => ["客户墨镜", "系统成功奖"].includes(label)) : []);
-    renderReceiptHighlights(settlement ? [
+    if (!settlement) {
+        renderReceiptRows(rows);
+        renderReceiptHighlights([]);
+        renderReceiptCards([]);
+        element("receipt-note").textContent = "顾客卡记入图鉴，自拆卡才入收藏。";
+        return;
+    }
+    const income = liveIncome([completedTeachingOrder(teaching)], 1, shipment.saleGold, settlement.giftNetGold, 0);
+    renderIncome(income, view.fans, view.inventory);
+    renderReceiptRows([
+        ["本场热度", String(view.heat), "heat"], ["已发货", "1 单", "cards"],
+        ["礼物毛额", gold(view.giftGrossMilli), "gift"], ["最终余额", `${view.wallet} 金币`, "wallet"],
+    ], [
+        ["顾客货款", `+${shipment.saleGold} 金币`], ["卡包成本", `−${income.cost} 金币`],
+        ["挑战奖励", `+${income.bonus} 金币`], ["客户墨镜", `${shipment.sunglasses} 个`],
+        ["礼物分成到账", `+${settlement.giftNetGold} 金币`], ["红包支出", "0 金币"],
+    ]);
+    renderReceiptHighlights([
         ["coins", "顾客货款", `+${shipment.saleGold} 金币`],
-        ["fans", "粉丝增长", `+${view.fans}`],
+        ["fans", "挑战涨粉", `+${shipment.fans}`],
         ...receiptCardHighlights(rare),
-        ["gift", "礼物到账", `+${settlement.giftNetGold} 金币`],
-    ] : []);
+        ["gift", "礼物分成", `+${settlement.giftNetGold} 金币`],
+    ]);
     renderReceiptCards(rare);
-    const pending = view.dailyPendingGold ? ` · 每日里程碑待领 ${view.dailyPendingGold} 金币` : "";
-    element("receipt-note").textContent = `今日已结算 ${teaching.daily.packIds.length} 包${pending}`;
 }
 function receiptCardHighlights(rare, sets = []) {
     // Stable five-column settlement: zero stays zero and never invents an extra prize.
@@ -755,7 +839,12 @@ function renderReceiptCards(rare, sets = []) {
         caption.textContent = card.rarity;
         tile.title = card.name;
         tile.setAttribute("aria-label", `${card.name} · ${card.rarity}`);
-        tile.append(caption);
+        const inspect = roomButton("", () => {
+            const theme = rules.themes.find(item => item.cards.some(entry => entry.id === card.id));
+            showCardDetails(card, theme?.name ?? "本场回顾");
+        }, "receipt-inspect");
+        inspect.setAttribute("aria-label", `查看${card.name} · ${card.rarity}`);
+        tile.append(caption, inspect);
         cardGrid.append(tile);
     }
     if (!rare.length) {
@@ -853,7 +942,7 @@ function showStartConfirm(stock, profile) {
     startConfirm.showModal();
     element("prep-inventory").scrollLeft = 0;
 }
-element("restart-live").onclick = async () => {
+async function leaveSummary() {
     if (!ready || busy)
         return;
     const profile = teaching.business;
@@ -863,11 +952,22 @@ element("restart-live").onclick = async () => {
     else if (teaching.broadcast?.settlement) {
         await commitTeaching({ type: "home", broadcastId: teaching.broadcast.id });
     }
-    if (ready && shell.dataset.screen === "home" && !primary.disabled)
+    return ready && shell.dataset.screen === "home";
+}
+element("receipt-daily").onclick = async () => {
+    if (await leaveSummary())
+        element("open-daily").click();
+};
+element("restart-live").onclick = async () => {
+    if (await leaveSummary() && !primary.disabled)
         primary.click();
 };
 startConfirm.onclose = () => {
     updatePrepStamina = undefined;
+    if (startConfirm.returnValue === "shop") {
+        element("open-shop").click();
+        return;
+    }
     if (startConfirm.returnValue !== "start")
         return;
     const id = crypto.randomUUID();
@@ -877,6 +977,7 @@ startConfirm.onclose = () => {
     else
         void commitTeaching({ type: "start", id });
 };
+element("review-live").onclick = () => void confirmLiveEnd();
 element("continue-live").onclick = () => {
     if (teaching.broadcast)
         sendBusiness({ type: "continue", broadcastId: teaching.broadcast.id, seed: newSeed() });
@@ -892,6 +993,7 @@ async function commitTeaching(action) {
     gesture.dataset.enabled = "false";
     errorPanel.hidden = true;
     const previous = currentGamePack();
+    const previousShipped = teaching.business?.live?.shipped;
     const previousLiveId = teaching.business?.live?.id ?? teaching.broadcast?.id;
     clearTimeout(autoTimer);
     const previousGiftCount = teaching.business?.live?.giftCount ?? teachingView(teaching).giftCount;
@@ -917,7 +1019,24 @@ async function commitTeaching(action) {
     busy = false;
     if (!ready)
         return;
-    renderTeaching();
+    const profile = teaching.business;
+    if (action?.type === "business" && action.command.type === "ship-order" && profile?.live &&
+        profile.live.id === previousLiveId && !profile.live.report && profile.live.shipped !== previousShipped) {
+        showShipment();
+    }
+    const event = action?.type === "business" ? action.command : action;
+    const revealed = event?.type === "reveal" || event?.type === "reveal-order-card" || event?.type === "reveal-free";
+    const rarity = revealed && current?.id === previous?.id && current?.revealed !== previous?.revealed
+        ? current?.cards[event.slot]?.rarity : undefined;
+    // The fifth reveal may commit the entire pack. Keep the previous live HUD
+    // and gift queue until presentPack's finally block (also runs on skip).
+    const lastFlip = rarity && current?.revealed === current?.cards.length && !profile?.free;
+    if (!lastFlip)
+        renderTeaching();
+    if (action?.type === "business" && action.command.type === "start-live" && profile && !profile.live) {
+        showStartConfirm(profile.stock, profile);
+        element("prep-hint").textContent = "没有适合库存的订单，体力已保留。请补货或重试。";
+    }
     if (!action) {
         scheduleAuto();
         return;
@@ -928,11 +1047,7 @@ async function commitTeaching(action) {
         primary.focus({ preventScroll: true });
     }
     scene.stopUr();
-    const event = action.type === "business" ? action.command : action;
-    const revealed = event.type === "reveal" || event.type === "reveal-order-card" || event.type === "reveal-free";
-    const opened = event.type === "open" || event.type === "open-order-pack" || event.type === "open-free";
-    const rarity = revealed && current?.id === previous?.id && current?.revealed !== previous?.revealed
-        ? current?.cards[event.slot]?.rarity : undefined;
+    const opened = event?.type === "open" || event?.type === "open-order-pack" || event?.type === "open-free";
     await presentPack(previous, current, opened, rarity);
     if (auto && rarity && reachesPause(rarity, settings.pauseAt) && !teaching.business?.free?.exiting) {
         auto = false;
@@ -950,8 +1065,10 @@ async function presentPack(previous, current, opened, rarity) {
     if (opened)
         for (const card of current.cards) {
             const path = rules.art.cards[card.id];
-            if (path)
+            if (path) {
+                warmCardFace(path);
                 void warmCardVisual(cardVisual(path, card.rarity, card.id, card.name));
+            }
         }
     const cards = visibleCards(current);
     const card = cards[cards.length - 1];
@@ -1064,8 +1181,12 @@ function showCardDetails(card, themeName, profile) {
     appendPage();
     showCardPanel(cardDetails);
 }
+function pausePresentation(paused) {
+    presentation.setPaused(paused);
+    liveRewards.setPaused(paused || document.hidden);
+}
 function showCardPanel(dialog) {
-    presentation.setPaused(true);
+    pausePresentation(true);
     clearTimeout(autoTimer);
     if (!history.state?.ssrLive)
         history.pushState({ ssrLive: true }, "");
@@ -1095,7 +1216,7 @@ function renderArchive(cards, title) {
         if (busy || !ready)
             return;
         element("archive-heading").textContent = "图鉴";
-        archiveMenu.querySelector(".archive-note").textContent = `${title} · ${cards.length} 张已见`;
+        archiveMenu.querySelector(".archive-note").textContent = `${title} · 已见 ${cards.length} 种 · 自拆才入收藏`;
         element("archive-empty").hidden = cards.length > 0;
         const seen = new Map(cards.map(card => [card.id, card]));
         let themeId;
@@ -1141,8 +1262,14 @@ function renderArchive(cards, title) {
             archiveList.scrollTop = scroll;
             const preview = element("archive-preview");
             preview.replaceChildren();
-            preview.hidden = !selected;
-            if (selected) {
+            preview.hidden = false;
+            if (!selected) {
+                const message = document.createElement("p");
+                message.className = "archive-unseen";
+                message.textContent = themeId ? "这个系列在当前筛选下还没有见过的卡牌。" : "还没见过这类卡，拆包后会记录在这里。";
+                preview.append(message);
+            }
+            else {
                 const card = selected;
                 const art = cardImage(card, "card-grade-frame");
                 const theme = rules.themes.find(item => item.cards.some(entry => entry.id === card.id));
@@ -1164,9 +1291,12 @@ function renderArchive(cards, title) {
     };
 }
 const market = element("market");
+const shopCatalog = element("shop-series-catalog");
+const talentInfo = element("talent-info");
 element("open-shop").onclick = () => {
     if (!teaching.business || teaching.business.live || busy)
         return;
+    loadPageArt("#market img[data-src]");
     installPageHud(market, showSettings);
     renderMarket(teaching.business, busy, sendBusiness);
     market.showModal();
@@ -1245,8 +1375,19 @@ function renderFreePicker(list, profile) {
     for (const item of available)
         theme.add(new Option(`${item.name} · ${profile.stock[item.id]} 包`, item.id));
     const selected = available.find(item => item.id === freeTheme) ?? available[0];
-    if (selected)
-        theme.value = selected.id;
+    if (!selected) {
+        heading.textContent = `库存已空 · ${shopHint(profile)}`;
+        form.append(heading);
+        list.append(form, roomButton("去商店补货", () => {
+            growth.close();
+            if (profile.free)
+                void exitFree(true);
+            else
+                element("open-shop").click();
+        }, "primary free-start"));
+        return;
+    }
+    theme.value = selected.id;
     theme.disabled = !selected;
     theme.onchange = () => { freeTheme = theme.value; renderGrowth(profile); };
     const tiers = roomTabs("拆卡包数");
@@ -1281,7 +1422,7 @@ function renderFreePicker(list, profile) {
     const result = document.createElement("section");
     result.className = "free-results lesson";
     const resultTitle = document.createElement("h3");
-    resultTitle.textContent = "最近一包获得";
+    resultTitle.textContent = profile.free ? `最近一包 · 本批新增 ${profile.free.newSlots ?? "—"} 种` : "最近一包获得";
     const lastPack = profile.free?.pack;
     result.append(resultTitle);
     if (lastPack && lastPack.revealed === lastPack.cards.length) {
@@ -1315,7 +1456,7 @@ function renderCollection(list, profile) {
         tabs.append(roomTab(item.name, item.id === theme.id, () => switchTheme(item.id)));
     }
     const pageLabel = document.createElement("h3");
-    pageLabel.textContent = `${theme.name} · ${count}/20`;
+    pageLabel.textContent = `收藏 ${count}/${theme.cards.length}\n第 ${collectionPage + 1}/${Math.ceil(theme.cards.length / 6)} 页`;
     const pageControls = roomTabs("卡架卡位翻页");
     const previous = roomButton("‹", () => { collectionPage--; renderGrowth(profile); });
     previous.setAttribute("aria-label", "上一组卡位");
@@ -1335,7 +1476,14 @@ function renderCollection(list, profile) {
                 const quantity = profile.ownedGrades?.[`${card.id}/${grade}`];
                 return quantity ? [`${grade} ×${quantity}`] : [];
             });
-            const tile = cardTile(card, `${card.name} · ${total} 张 ${byGrade.join("、")}`, () => showCardDetails(card, theme.name, profile));
+            const tile = cardTile(card, "", () => showCardDetails(card, theme.name, profile));
+            tile.title = `${card.name} · ${total} 张 ${byGrade.join("、")}`;
+            tile.setAttribute("aria-label", tile.title);
+            const caption = document.createElement("span");
+            caption.textContent = card.name;
+            const countBadge = document.createElement("b");
+            countBadge.textContent = `×${total}`;
+            tile.append(caption, countBadge);
             tile.dataset.rarity = card.rarity;
             row.append(tile);
         }
@@ -1343,11 +1491,23 @@ function renderCollection(list, profile) {
             const symbol = document.createElement("span");
             symbol.textContent = "?";
             symbol.setAttribute("aria-hidden", "true");
-            row.append(symbol, `${card.name} · 未收藏`);
+            const caption = document.createElement("small");
+            caption.textContent = card.name;
+            row.title = `${card.name} · 未收藏`;
+            row.setAttribute("aria-label", row.title);
+            row.append(symbol, caption);
         }
         grid.append(row);
     }
     panel.append(tabs, pageControls, grid);
+    const source = document.createElement("div");
+    source.className = "collection-source";
+    source.textContent = "顾客卡记入图鉴，自拆卡才入收藏";
+    if (!count && !profile.free)
+        source.append(roomButton("去自由拆卡", () => {
+            freeTheme = theme.id;
+            openGrowth("free");
+        }));
     shelf.append(panel);
     const bonus = document.createElement("section");
     bonus.className = "lesson collection-progress";
@@ -1388,9 +1548,28 @@ function renderCollection(list, profile) {
         }
         others.append(button);
     }
-    list.append(shelf, bonus, others);
+    if (profile.free?.batchCards?.length) {
+        const batch = document.createElement("section");
+        batch.className = "lesson batch-cards";
+        const title = document.createElement("h3");
+        title.textContent = batchSummary(profile.free);
+        batch.append(title);
+        for (const card of profile.free.batchCards) {
+            const original = themeFor(profile.free.themeId);
+            const tile = cardTile(card, card.rarity, () => {
+                const native = original.cards.find(item => item.id === card.id);
+                if (native)
+                    showCardDetails(native, original.name, profile);
+            });
+            tile.setAttribute("aria-label", `${card.name} · ${card.rarity}`);
+            batch.append(tile);
+        }
+        list.append(batch);
+    }
+    list.append(shelf, source, bonus, others);
 }
 function renderGrowth(profile) {
+    syncPageHud(growth, profile);
     const list = element("growth-list");
     list.replaceChildren();
     growth.dataset.room = growthPage;
@@ -1407,7 +1586,14 @@ function openGrowth(page) {
     if (!teaching.business || teaching.business.live || busy)
         return;
     growthPage = page;
+    if (page === "collection" && teaching.business.free) {
+        const free = teaching.business.free;
+        collectionTheme = free.themeId;
+        const cards = themeFor(collectionTheme).cards;
+        collectionPage = Math.floor(Math.max(0, cards.findIndex(card => card.id === free.pack?.cards[0]?.id)) / 6);
+    }
     renderGrowth(teaching.business);
+    element("growth-list").scrollTop = 0;
     if (!growth.open) {
         growth.scrollTop = 0;
         installPageHud(growth, showSettings);
@@ -1429,7 +1615,9 @@ element("sign-in").onclick = () => {
     if (profile)
         sendBusiness({ type: "sign-in", revision: profile.revision });
 };
-element("exit-free").onclick = async () => {
+element("exit-free").onclick = () => void exitFree();
+element("free-haul").onclick = () => openGrowth("collection");
+async function exitFree(restock = false) {
     const profile = teaching.business;
     const pack = profile?.free?.pack;
     const prompt = pack && pack.revealed < 5 ? "已锁定的包将结算入藏，其余未拆包保留。确定退出？" : "退出后本次金包接力和 UR 余辉清空。确定退出？";
@@ -1437,9 +1625,20 @@ element("exit-free").onclick = async () => {
         return;
     const accepted = await confirmAction("退出自由拆卡", prompt, "确认退出");
     const current = teaching.business;
-    if (accepted && current?.free && !current.free.exiting)
-        sendBusiness({ type: "exit-free", revision: current.revision });
-};
+    if (!accepted || !current?.free || current.free.exiting)
+        return;
+    await commitTeaching({ type: "business", command: { type: "exit-free", revision: current.revision } });
+    if (restock && !teaching.business?.free && shell.dataset.screen === "home")
+        element("open-shop").click();
+}
+function shopHint(profile) {
+    const price = rules.starter.cost;
+    return `基础包 ${price} 金币 · 余额 ${profile.wallet} 金币`;
+}
+function batchSummary(free) {
+    const total = free.completed * 5;
+    return `入藏 ${total} 张` + (free.newSlots === undefined ? "" : ` · 新增 ${free.newSlots} 个卡位 · 重复 ${total - free.newSlots} 张`);
+}
 let rewardPlaying = false;
 let rewardResult;
 function renderPlatformActions(profile) {
@@ -1463,7 +1662,9 @@ function renderPlatformActions(profile) {
     const day = profile.external?.days[teaching.daily.date];
     const left = Math.max(0, Math.min(5 - (day?.ads ?? 0), liveId
         ? 2 - (profile.external?.live[liveId]?.ads ?? 0) : 3 - (day?.coins ?? 0)));
-    element("benefits-empty").hidden = !(share.hidden && ad.hidden && shareReward.hidden);
+    const unavailable = share.hidden && ad.hidden && shareReward.hidden;
+    element("benefits-empty").hidden = !unavailable;
+    element("open-benefits").hidden = unavailable;
     ad.textContent = liveId ? `激励视频 · 领 1 个 SR 增益（本场剩 ${left} 次）`
         : `激励视频 · 领 40 金币（今日剩 ${left} 次）`;
 }
@@ -1540,7 +1741,8 @@ function renderBusiness(profile) {
     for (const id of ["open-shop", "open-talents", "open-collection", "open-free"])
         element(id).disabled = busy;
     element("restart-live").hidden = !live?.report;
-    element("restart-live").disabled = teaching.stamina.current < rules.stamina.spend;
+    element("restart-live").textContent = totalStock(profile.stock) ? "再来一场" : "去补货";
+    element("restart-live").disabled = totalStock(profile.stock) > 0 && teaching.stamina.current < rules.stamina.spend;
     const task = live?.task;
     const waiting = !!live && !task && !live.report && !profile.free;
     setLiveWaiting(waiting);
@@ -1551,7 +1753,9 @@ function renderBusiness(profile) {
     element("profile").hidden = false;
     element("coins").textContent = String(profile.wallet);
     element("inventory").textContent = `${totalStock(profile.stock)} 包`;
-    element("fans").textContent = String(profile.fans);
+    const fanTotal = String(profile.fans);
+    element("fans").textContent = live && !live.report ? rewardNumber(fanTotal, 4) : fanTotal;
+    element("fans").title = fanTotal;
     renderStamina(gameNow());
     element("mode-label").textContent = live ? (live.report ? "本场回顾" : "正式直播") : "直播准备";
     element("edition").textContent = "";
@@ -1631,7 +1835,7 @@ function renderBusiness(profile) {
                 ? visibleCards({ ...current, cards: finalCards(current.cards, current.upgraded), upgraded: undefined }) : [];
             renderLiveInteraction(live.visits, profile.fans - live.openingFans, live.giftCount, live.grossMilli, online, live.heatExact ?? String(live.heat), [...(live.featuredCards ?? []), ...fresh], accepted, live.saleGold + pending, live.saleGold, live.shipped);
             renderLiveItems(live.rewards, live.spentCoupons);
-            liveActivity.update(live.id, live.activity ?? []);
+            liveActivity.update(live.id, live.activity ?? [], current && !opened && !choosing ? current : undefined);
             renderLiveStock(profile.stock, themeId => profile.stock[themeId] - availableStock(profile, themeId));
             renderLiveLedger(live.completedOrders ?? [], { shipped: live.shipped, saleGold: live.saleGold,
                 refunded: !!live.challengeResult?.refundedMilli && !!live.report });
@@ -1644,6 +1848,29 @@ function renderBusiness(profile) {
         const sources = live.heatSources ?? { legacy: live.heatExact ?? String(live.heat) };
         element("live-source-list").textContent = `本版本记录来访 ${live.visits ?? 0} 人次 · ` +
             Object.keys(labels).filter(key => key in sources).map(key => `${labels[key]} ${sources[key]}`).join(" · ");
+    }
+    const result = element("pack-outcome");
+    result.hidden = !task || !current || !!opened || choosing || !!live?.report;
+    if (task && live) {
+        const { order, completed } = task;
+        const contract = order.challenge;
+        const rest = order.quantity - completed;
+        result.textContent = `${completed}/${order.quantity} 包 · ${order.selfOpen ? "卡牌入藏" : "顾客卡记入图鉴"} ›`;
+        if (contract) {
+            const goal = contract.goal;
+            const target = BigInt(goal.kind === "heat" ? goal.exactTarget ?? goal.target : goal.target);
+            const actual = challengeProgress(live, task);
+            const metric = goal.kind === "heat" ? "热度" : goal.kind === "count" ? goal.rarity + "+" : "目标卡";
+            const score = `${metric} ${actual}/${target}`;
+            const achieved = actual >= target;
+            const status = achieved ? "达成" : rest ? `还剩 ${rest} 包` : `差 ${target - actual}`;
+            const payout = achieved ? `墨镜 ×${contract.glasses} 待结算` : rest ? "继续挑战" : `将扣 ${contract.fine} 金币`;
+            result.textContent = `${status} · ${score} · ${payout} ›`;
+            if (!achieved && !rest && profile.wallet + order.payment < contract.fine) {
+                result.textContent = `${score} · 红包差 ${contract.fine - profile.wallet - order.payment} 金币，将下播 ›`;
+            }
+            element("live-order-context-progress").textContent = `${completed}/${order.quantity} 包 · ${score}`;
+        }
     }
     renderCandidates(profile, busy, sendBusiness);
     element("pack-table").hidden = !task && !profile.free;
@@ -1679,35 +1906,35 @@ function renderBusiness(profile) {
             element("scene-title").textContent = "本场直播\n已结束";
         element("receipt-title").textContent = forced ? "红包不足 · 强制下播" : "直播结算";
         const fanChange = profile.fans - live.openingFans;
-        const fanChangeText = `${fanChange > 0 ? "+" : ""}${fanChange}`;
         const rare = recentRareCards(live.featuredCards ?? []);
+        const income = liveIncome(live.completedOrders, live.shipped, live.saleGold, live.report.giftNet, live.removedGold);
+        renderIncome(income, fanChange, totalStock(profile.stock));
+        const known = income.net !== undefined;
         renderReceiptRows([
-            ["本场热度", live.heatExact ?? String(live.heat), "heat"],
-            ["订单总额", `${live.saleGold} 金币`, "coins"],
+            ["本场热度", live.heatExact ?? String(live.heat), "heat"], ["已发货", `${live.shipped} 单`, "cards"],
             ["礼物毛额", gold(forced && outcome ? outcome.refundedMilli : live.grossMilli), "gift"],
-            ["礼物到账", `+${live.report.giftNet} 金币`, "split"],
-            ["最终余额", `${profile.wallet} 金币`, "wallet"], ["粉丝变化", fanChangeText, "fans"],
-            ["稀有卡回顾", `${rare.length} 张`, "cards"], ["新集齐套组", `${live.completedSets?.length ?? 0} 套`, "sets"],
+            ["最终余额", `${profile.wallet} 金币`, "wallet"],
         ], [
-            ["已发货", `${live.shipped} 单`], ["候选移除红包", `${live.removedGold} 金币`],
-            ...(outcome?.success ? [["挑战奖励", `${outcome.glasses} 个墨镜 · ${outcome.gold} 金币`]] : []),
-            ...(outcome?.fine ? [["挑战失败红包", `${outcome.fine} 金币`]] : []),
+            ["顾客货款", `+${live.saleGold} 金币`], ["卡包成本", known ? `−${income.cost} 金币` : "记录不全"],
+            ["挑战奖励", known ? `+${income.bonus} 金币` : "记录不全"],
+            ["挑战失败红包", known ? `${income.fine ? "−" : ""}${income.fine} 金币` : "记录不全"],
+            ["移除订单红包", `${live.removedGold ? "−" : ""}${live.removedGold} 金币`],
+            ["礼物分成到账", `+${live.report.giftNet} 金币`],
             ...(forced && outcome ? [["退回礼物", gold(outcome.refundedMilli)], ["流失粉丝", String(outcome.lostFans)]] : []),
         ]);
         renderReceiptHighlights([
-            ["coins", "顾客货款", `${live.saleGold} 金币`],
-            ["fans", "粉丝变化", fanChangeText],
+            ["coins", "顾客货款", `+${live.saleGold} 金币`],
+            ["fans", "挑战达成", known ? `${live.completedOrders.filter(row => row.outcome === "success").length} 单` : "记录不全"],
             ...receiptCardHighlights(rare, live.completedSets),
-            ["gift", "礼物到账", `${live.report.giftNet} 金币`],
+            ["gift", "礼物分成", `+${live.report.giftNet} 金币`],
         ]);
         renderReceiptCards(rare, live.completedSets);
-        element("receipt-note").textContent = `未拆库存保留 · 今日已结算 ${teaching.daily.packIds.length} 包`;
     }
     renderArchive(profile.seen, "直播图鉴");
     primary.hidden = waiting;
     element("action-bar").hidden = waiting;
     const tired = teaching.stamina.current < rules.stamina.spend;
-    primary.disabled = busy || (!live && tired);
+    primary.disabled = busy || (!live && tired && totalStock(profile.stock) > 0);
     if (profile.free) {
         const free = profile.free;
         const pack = free.pack;
@@ -1715,15 +1942,21 @@ function renderBusiness(profile) {
         const complete = free.completed === free.quantity;
         renderPack(pack, !!pack && !revealing, !complete && !revealing, undefined, free.themeId);
         element("pack-title").textContent = themeFor(free.themeId).name;
-        element("free-progress").textContent = `已入藏 ${free.completed}/${free.quantity} 包 · 今日已结算 ${teaching.daily.packIds.length} 包`;
+        const empty = complete && !totalStock(profile.stock);
+        if (empty)
+            element("pack-state").textContent = "库存已空";
+        element("free-progress").textContent = complete ? batchSummary(free) : `已入藏 ${free.completed}/${free.quantity} 包 · 今日已结算 ${teaching.daily.packIds.length} 包`;
+        element("free-haul").hidden = !complete || !!free.exiting;
+        element("free-stock-note").hidden = !empty;
+        element("free-stock-note").textContent = empty ? shopHint(profile) : "";
         primary.disabled = busy || (!!free.exiting && !revealing);
-        primary.textContent = free.exiting && !revealing ? "已入藏，即将返回" : complete ? "继续拆卡" : revealing ? `自动翻卡 ${pack.revealed} / 5` : `滑动卡包封口 · 第 ${free.completed + 1} 包`;
+        primary.textContent = free.exiting && !revealing ? "已入藏，即将返回" : empty ? "去商店补货" : complete ? "继续拆卡" : revealing ? `自动翻卡 ${pack.revealed} / 5` : `查看撕包提示 · 第 ${free.completed + 1} 包`;
         element("exit-free").disabled = !!free.exiting;
         instruction.textContent = free.exiting ? (revealing ? "正在揭完已锁包，入藏后自动退出，其余未拆包保留。" : "本包已入藏，其余库存已保留。")
-            : complete ? "继续拆卡会继承当前会话的金包接力和 UR 余辉。" : "揭完五张后自动入藏。";
+            : empty ? "退出确认后前往商店，已收藏的卡牌会保留。" : complete ? "继续拆卡会继承当前会话的金包接力和 UR 余辉。" : "揭完五张后自动入藏。";
     }
     else if (!live) {
-        primary.textContent = tired ? "体力不足" : "开始直播";
+        primary.textContent = !totalStock(profile.stock) ? "去补货" : tired ? "体力不足" : "开始直播";
         instruction.textContent = "";
     }
     else if (live.report) {
@@ -1756,15 +1989,22 @@ function businessPrimary(profile) {
     const { live, revision, free } = profile;
     if (free) {
         const pack = free.pack;
-        if (free.completed === free.quantity)
+        if (free.completed === free.quantity) {
+            if (!totalStock(profile.stock))
+                return void exitFree(true);
             return openGrowth("free");
+        }
         if (pack && pack.revealed < 5)
             return sendBusiness({ type: "reveal-free", revision, packId: pack.id, slot: pack.revealed });
+        pulseSeam();
         instruction.textContent = "请在卡包顶部横向滑动撕开封口。";
         return;
     }
     if (!live) {
-        showStartConfirm(profile.stock, profile);
+        if (!totalStock(profile.stock))
+            element("open-shop").click();
+        else
+            showStartConfirm(profile.stock, profile);
         return;
     }
     if (live.report)
@@ -1787,9 +2027,11 @@ function milestoneButtons(profile, tiers, count, claimed, themeId) {
         const button = document.createElement("button");
         button.className = "quiet";
         button.type = "button";
-        button.textContent = claimed.includes(threshold) ? `${threshold} 档已领`
-            : count >= threshold ? `领取 ${amount} 金币` : `${threshold} 档 · ${amount} 金币`;
-        button.disabled = busy || claimed.includes(threshold) || count < threshold;
+        button.textContent = claimed.includes(threshold) ? `已到账 +${amount}`
+            : count >= threshold ? `领取 ${amount} 金币` : themeId ? `集齐 ${threshold} 种 · ${amount} 金币` : `再拆 ${threshold - count} 包可领 ${amount} 金币`;
+        button.disabled = busy || !!profile.free || claimed.includes(threshold) || count < threshold;
+        if (profile.free && count >= threshold && !claimed.includes(threshold))
+            button.textContent = "退出后可领";
         button.onclick = () => sendBusiness({ type: "claim-milestone", revision: profile.revision, threshold, themeId });
         return button;
     });
@@ -1840,7 +2082,7 @@ function refreshPlayControls() {
         history.pushState({ ssrLive: true }, "");
 }
 function scheduleAuto() {
-    presentation.setPaused(!!document.querySelector("dialog[open]"));
+    pausePresentation(!!document.querySelector("dialog[open]"));
     clearTimeout(autoTimer);
     if (document.querySelector("#action-confirm[open]"))
         return;
@@ -1896,13 +2138,15 @@ function scheduleAuto() {
 }
 element("auto-pack").onclick = () => { auto = !auto; scheduleAuto(); };
 function showPause() {
-    presentation.setPaused(true);
     if (!ready || isDemo || !teaching || !(liveRunning() || teaching.business?.free) || pauseMenu.open)
         return;
+    pausePresentation(true);
     clearTimeout(autoTimer);
     const profile = teaching.business;
     const canStop = profile ? !!profile.live && !profile.live.task && !profile.live.report : !!teachingView(teaching).shipment;
-    element("pause-stop").disabled = !canStop;
+    const stop = element("pause-stop");
+    stop.textContent = profile?.free ? "退出自由拆卡" : "结束直播";
+    stop.disabled = profile?.free ? !!profile.free.exiting : !canStop;
     element("pause-message").textContent = canStop ? "继续游玩，或结束直播并结算。"
         : profile?.free ? "继续当前自由拆卡进度。" : "本单尚未完成，请继续履约后再下播。";
     pauseMenu.showModal();
@@ -1935,10 +2179,13 @@ async function confirmLiveEnd() {
 element("live-end").onclick = () => void confirmLiveEnd();
 element("pause-stop").onclick = () => {
     pauseMenu.close();
-    void confirmLiveEnd();
+    if (teaching.business?.free)
+        void exitFree();
+    else
+        void confirmLiveEnd();
 };
 function showSettings() {
-    presentation.setPaused(true);
+    pausePresentation(true);
     if (settingsMenu.open)
         return;
     clearTimeout(autoTimer);
@@ -1946,8 +2193,9 @@ function showSettings() {
     list.replaceChildren();
     if (ready && shell.dataset.screen === "home") {
         const resources = document.createElement("p");
-        resources.textContent = `体力 ${teaching.stamina.current}/${rules.stamina.max}，未拆库存 ${element("inventory").textContent}`;
+        resources.id = "settings-resources";
         list.append(resources);
+        renderStamina(gameNow());
     }
     const toggles = [
         ["music", "背景音乐"], ["packSound", "拆包与翻卡音效"], ["rewardSound", "稀有卡与礼物音效"],
@@ -1961,8 +2209,10 @@ function showSettings() {
         input.checked = settings[key];
         input.onchange = () => {
             settings[key] = input.checked;
-            if (key === "reduceFlash" && input.checked)
+            if (key === "reduceFlash" && input.checked) {
                 scene?.stopUr();
+                liveRewards.soften();
+            }
             if (key === "giftBanner" && !input.checked)
                 liveActivity.hide();
             saveSettings();
@@ -1989,6 +2239,16 @@ settingsMenu.onclose = scheduleAuto;
 oddsMenu.onclose = scheduleAuto;
 growth.onclose = scheduleAuto;
 market.onclose = scheduleAuto;
+for (const menu of [talentInfo, shopCatalog, checkInMenu, dailyMenu, homeBenefits, oddsMenu, settingsMenu, cardDetails,
+    element("candidate-risk-dialog")]) {
+    menu.addEventListener("click", event => {
+        if (event.target !== menu)
+            return;
+        const box = menu.getBoundingClientRect();
+        if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)
+            menu.close();
+    });
+}
 archiveMenu.onclose = scheduleAuto;
 cardDetails.onclose = () => { clearDetailTilt?.(); clearDetailTilt = undefined; scheduleAuto(); };
 document.addEventListener("visibilitychange", () => {
@@ -1998,7 +2258,7 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("popstate", () => {
     if (!ready || isDemo)
         return;
-    const dialog = [document.querySelector("#action-confirm"), cardDetails, archiveMenu, settingsMenu, oddsMenu, growth, market, prepDetail, startConfirm, checkInMenu, dailyMenu, homeBenefits, liveDrawer.dialog].find(item => item?.open);
+    const dialog = [document.querySelector("#action-confirm"), cardDetails, archiveMenu, settingsMenu, oddsMenu, shopCatalog, talentInfo, growth, market, prepDetail, startConfirm, checkInMenu, dailyMenu, homeBenefits, liveDrawer.dialog].find(item => item?.open);
     if (!dialog && !(liveRunning() || teaching.business?.free))
         return;
     if (!history.state?.ssrLive)
@@ -2089,6 +2349,20 @@ function updateTeachingClock() {
     else
         renderStamina(now);
 }
+function pulseSeam() {
+    if (!canTear || busy)
+        return;
+    const hint = document.querySelector("#pack-table .prism-grab-hint");
+    if (!hint)
+        return;
+    hint.classList.remove("show-swipe");
+    void hint.offsetWidth;
+    hint.classList.add("show-swipe");
+}
+element("pack-table").addEventListener("pointerup", event => {
+    if (!event.target.closest("button") && canTear)
+        pulseSeam();
+});
 gesture.onpointerdown = event => {
     if (!ready || !canTear || busy)
         return;
@@ -2113,6 +2387,7 @@ skip.onclick = () => {
     const current = isDemo ? pack : currentGamePack();
     if (!current)
         return;
+    liveRewards.skipFlip();
     presentation.skip(current.id);
     revealDue = 0;
     scene.stopUr();
@@ -2127,6 +2402,8 @@ function blockCloud(error) {
     auto = false;
     clearTimeout(autoTimer);
     presentation.clear();
+    liveActivity.hide();
+    liveRewards.clear();
     syncMusic();
     cloud?.suspend();
     primary.disabled = true;
@@ -2146,8 +2423,12 @@ function blockCloud(error) {
         if (!item.closest("#platform-status"))
             item.setAttribute("disabled", "");
     });
+    if (talentInfo.open)
+        talentInfo.close();
     if (growth.open)
         growth.close();
+    if (shopCatalog.open)
+        shopCatalog.close();
     if (market.open)
         market.close();
     if (prepDetail.open)

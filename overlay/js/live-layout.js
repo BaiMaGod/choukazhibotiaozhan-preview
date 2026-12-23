@@ -98,6 +98,7 @@ export function installLiveDrawer(shell, onModalChange) {
     const context = document.getElementById("live-order-context");
     if (context)
         context.onclick = orders;
+    element("pack-outcome").onclick = orders;
     for (const id of ["lesson", "business-live"]) {
         const button = document.createElement("button");
         button.type = "button";
@@ -131,7 +132,7 @@ export function installLiveDrawer(shell, onModalChange) {
     element("live-ledger").onclick = () => open("本场账单", ["live-ledger-info"]);
     const currencyInfo = () => {
         element("live-currency-coins").textContent = element("coins").textContent;
-        element("live-currency-fans").textContent = element("fans").textContent;
+        element("live-currency-fans").textContent = element("fans").title || element("fans").textContent;
         open("金币与粉丝", ["live-currency-info"]);
     };
     for (const id of ["live-coin-info", "live-fan-info"]) {

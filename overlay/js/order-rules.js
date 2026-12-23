@@ -11,7 +11,7 @@ export function generateOrders(id, round, count, stock, peakFans, buffs, random,
     const eligible = rules.themes.filter(theme => stock[theme.id] > 0 && peakFans >= theme.unlock_fans);
     if (!eligible.length)
         return [];
-    return Array.from({ length: count }, (_, index) => {
+    const orders = Array.from({ length: count }, (_, index) => {
         const theme = pick(eligible, random);
         const quantity = weightedIndex(rules.orders.quantities, random) + 1;
         const chance = .01 * effectiveRank(ranks, "order", "chance");
@@ -19,6 +19,14 @@ export function generateOrders(id, round, count, stock, peakFans, buffs, random,
         const payment = orderedPrice(theme, quantity, ranks, premium, teachingBuff(buffs, "order_flat"));
         return { id: `${id}/orders/${round}/${index + 1}`, themeId: theme.id, quantity, payment, premium };
     });
+    // Keep normal offers (including overstock choices). Only repair a stranded opening round.
+    if (round === 1 && orders.length && !orders.some(order => order.quantity <= stock[order.themeId])) {
+        const first = orders[0];
+        const theme = themeFor(first.themeId);
+        first.quantity = weightedIndex(rules.orders.quantities.slice(0, stock[first.themeId]), random) + 1;
+        first.payment = orderedPrice(theme, first.quantity, ranks, first.premium, teachingBuff(buffs, "order_flat"));
+    }
+    return orders;
 }
 export const rarityRewards = { sr_bps: 2, ssr_bps: 3, ur_bps: 4 };
 export function naturalOdds(theme, rewards) {

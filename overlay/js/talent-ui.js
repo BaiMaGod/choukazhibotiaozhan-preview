@@ -1,3 +1,4 @@
+import { element } from "./dom.js";
 import { rules } from "./generated-rules.js";
 import { talentNode, talentOffer } from "./growth.js";
 import { roomButton, roomImage, roomTab, roomTabs } from "./room-ui.js";
@@ -50,6 +51,7 @@ export function renderTalentTree(container, profile, busy, send) {
             button.className = "talent-node";
             button.dataset.talentNode = node.id;
             button.dataset.level = String(level);
+            button.dataset.ready = String(offer.allowed);
             button.dataset.locked = String(offer.needs.length > 0);
             if (index === 0)
                 button.classList.add("talent-root");
@@ -72,28 +74,45 @@ export function renderTalentTree(container, profile, busy, send) {
         const content = document.createElement("div");
         content.className = "talent-detail-content";
         const name = document.createElement("h3");
-        name.textContent = selected.name;
         const info = document.createElement("p");
         info.className = "talent-description";
         info.textContent = selected.description;
-        if (selected.description.length > 30)
-            info.tabIndex = 0;
+        const shortages = price === undefined ? [] : [
+            price > profile.wallet ? `差 ${price - profile.wallet} 金币` : "",
+            gate > profile.fans ? `还需 ${gate - profile.fans} 粉丝` : "",
+        ].filter(Boolean);
+        const terms = price === undefined ? "已满级" : `消耗 ${price} 金币 · 需 ${gate} 粉丝`;
+        const more = roomButton("详情 ›", () => {
+            element("talent-name").textContent = `${selected.name} · Lv.${level}`;
+            element("talent-effect").textContent = `${price === undefined ? "已满级" : `升级至 Lv.${level + 1}`} · ${selected.description}`;
+            element("talent-conditions").textContent = [terms, `当前 ${profile.wallet} 金币 · ${profile.fans} 粉丝`,
+                ...shortages, ...needs.map(item => `前置 ${talentNode(item.id)?.name} Lv.${item.rank}`)].join("\n");
+            element("talent-info").showModal();
+        }, "talent-more");
         const copy = document.createElement("div");
         copy.className = "talent-copy";
-        copy.append(name, info);
-        const rank = document.createElement("p");
-        rank.className = "talent-rank";
-        rank.textContent = `当前 Lv.${level}/10` + (price === undefined ? " · 已满级" : ` → Lv.${level + 1}/10`);
+        name.textContent = `${selected.name} · Lv.${level}${price === undefined ? " 满级" : ` → ${level + 1}`}`;
+        copy.append(more, name, info);
         const cost = document.createElement("p");
         cost.className = "talent-cost";
-        cost.textContent = price === undefined ? "已达到最高等级" : `${price.toLocaleString("zh-CN")} 金币 · ${gate.toLocaleString("zh-CN")} 粉丝`;
-        const requirements = document.createElement("p");
+        cost.textContent = terms;
+        const gap = document.createElement("p");
+        gap.className = "talent-gap";
+        gap.textContent = shortages.join(" · ");
+        const requirements = document.createElement("div");
         requirements.className = "talent-requirements";
-        requirements.textContent = needs.length ? `前置：${needs.map(item => `${talentNode(item.id)?.name} Lv.${item.rank}`).join("、")}` : "";
+        for (const item of needs) {
+            const jump = roomButton(`${talentNode(item.id)?.name} Lv.${item.rank} ›`, () => {
+                const target = tree.querySelector(`[data-talent-node="${item.id}"]`);
+                target?.click();
+            }, "talent-jump");
+            jump.title = "定位前置天赋";
+            requirements.append(jump);
+        }
         const buy = roomButton(price === undefined ? "已满级" : "升级", () => send({ type: "buy-talent", revision: profile.revision, id: selected.id }), "primary talent-upgrade");
         buy.disabled = !allowed || busy;
         buy.setAttribute("aria-label", `${price === undefined ? "已满级" : "升级"}：${selected.name}`);
-        content.append(copy, rank, cost, requirements);
+        content.append(copy, cost, gap, requirements);
         const selectedIndex = nodes.indexOf(selected);
         detail.append(icon(`${branch}-node-${skins[selectedIndex % skins.length]}`, "talent-detail-emblem"), content, buy);
         const tabs = roomTabs("天赋分系");

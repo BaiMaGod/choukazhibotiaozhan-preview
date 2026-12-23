@@ -13,8 +13,8 @@
   <script defer src="./libs/laya.core.js"></script>
   <script defer src="./libs/laya.webgl_2D.js"></script>
   <script src="./libs/gsap.min.js"></script>
-  <script type="importmap">{"imports":{"./js/business-ui.js":"./js/business-ui.js?v=prep-v1","./js/business.js":"./js/business.js?v=20261129-shop-balance","./js/room-ui.js":"./js/room-ui.js?v=prep-v1","./js/live-layout.js":"./js/live-layout.js?v=20261129-live-refine","./js/pack-fx/controller.js":"./js/pack-fx/controller.js?v=rare-v4","./js/pack-fx/pouch-view.js":"./js/pack-fx/pouch-view.js?v=pack-mouth-v1","./js/pack-fx/flight-path.js":"./js/pack-fx/flight-path.js?v=pack-mouth-v1","./js/vendor/prism-holo-pack/light-jet.js":"./js/vendor/prism-holo-pack/light-jet.js?v=pack-mouth-v1","./js/pack-fx/rarity-effects.js":"./js/pack-fx/rarity-effects.js?v=show-v3","./js/pack-fx/reveal-show.js":"./js/pack-fx/reveal-show.js?v=show-v3","./js/vendor/react-cards-opening/effects.js":"./js/vendor/react-cards-opening/effects.js?v=show-v3"}}</script>
-  <script type="module" src="./js/main.js?v=rare-v4"></script>
+  <script type="importmap">{"imports":{"./js/live-activity-ui.js":"./js/live-activity-ui.js?v=live-rewards-v1","./js/teaching.js":"./js/teaching.js?v=live-rewards-v1","./js/business-ui.js":"./js/business-ui.js?v=20261222","./js/business.js":"./js/business.js?v=20261222","./js/room-ui.js":"./js/room-ui.js?v=20261222","./js/live-layout.js":"./js/live-layout.js?v=live-rewards-v1","./js/pack-fx/controller.js":"./js/pack-fx/controller.js?v=live-rewards-v1","./js/pack-fx/pouch-view.js":"./js/pack-fx/pouch-view.js?v=20261222","./js/pack-fx/flight-path.js":"./js/pack-fx/flight-path.js?v=pack-mouth-v1","./js/vendor/prism-holo-pack/light-jet.js":"./js/vendor/prism-holo-pack/light-jet.js?v=pack-mouth-v1","./js/pack-fx/rarity-effects.js":"./js/pack-fx/rarity-effects.js?v=show-v3","./js/pack-fx/reveal-show.js":"./js/pack-fx/reveal-show.js?v=show-v3","./js/vendor/react-cards-opening/effects.js":"./js/vendor/react-cards-opening/effects.js?v=show-v3","./js/order-rules.js":"./js/order-rules.js?v=20261222","./js/talent-ui.js":"./js/talent-ui.js?v=20261222","./js/growth.js":"./js/growth.js?v=20261222","./js/prep.js":"./js/prep.js?v=20261222","./js/pack-fx/card-view.js":"./js/pack-fx/card-view.js?v=20261222"}}</script>
+  <script type="module" src="./js/main.js?v=live-rewards-v1"></script>
   <link rel="stylesheet" href="./talents.css">
   <link rel="stylesheet" href="./pack-fx.css?v=rare-v4">
   <link rel="stylesheet" href="./rarity-effects.css?v=rare-v4">
@@ -25,6 +25,8 @@
   <link rel="stylesheet" href="./live-play.css?v=rare-v4">
   <link rel="stylesheet" href="./backpack.css?v=20261129-frame-r4">
   <link rel="stylesheet" href="./prep.css?v=1">
+  <link rel="stylesheet" href="./usability.css?v=20261222">
+  <link rel="stylesheet" href="./live-rewards.css?v=1">
 </head>
 <body>
   <main class="shell">
@@ -46,7 +48,7 @@
         <div class="profile-stamina"><dt>体力</dt><dd id="stamina">—</dd></div>
         <div class="profile-stock"><dt>未拆库存</dt><dd id="inventory">—</dd></div>
       </dl>
-      <button class="quiet home-mail" type="button" aria-label="邮件暂未开放" disabled><img src="./assets/ui/home-mail.webp" alt=""></button>
+      <button class="quiet home-mail" hidden type="button" aria-label="邮件暂未开放" disabled><img src="./assets/ui/home-mail.webp" alt=""></button>
       <button id="open-settings" class="quiet" type="button" aria-label="设置"><span aria-hidden="true">⚙</span><img class="home-settings-art" src="./assets/ui/home-settings.webp" alt=""></button>
       <button id="sound" class="quiet sound" type="button" aria-pressed="true">音效开</button>
       <button id="live-end" class="quiet" type="button" hidden>下播</button>
@@ -54,7 +56,7 @@
     <nav class="home-shortcuts" aria-label="首页快捷入口">
       <button id="open-check-in" class="quiet" type="button" disabled><img src="./assets/ui/home-check.webp" alt="">签到</button>
       <button id="open-daily" class="quiet" type="button" disabled><img src="./assets/ui/home-tasks.webp" alt="">活动</button>
-      <button id="open-benefits" class="quiet" type="button" disabled><img src="./assets/ui/home-welfare.webp" alt="">福利</button>
+      <button hidden id="open-benefits" class="quiet" type="button" disabled><img src="./assets/ui/home-welfare.webp" alt="">福利</button>
     </nav>
     <img class="home-neon-sign" src="./assets/ui/home-neon-sign.webp" alt="抽卡直播间，挑战每张都是SSR" width="1200" height="468">
     <div class="stage-hero">
@@ -70,7 +72,7 @@
         <span class="home-side-hearts">♡<br>♥</span>
       </aside>
       <div class="summary-confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <img class="summary-neon" src="./assets/ui/summary-neon-v2.webp" alt="本场直播圆满结束，感谢大家的陪伴" width="1536" height="1024">
+      <img class="summary-neon" data-src="./assets/ui/summary-neon-v2.webp" alt="本场直播圆满结束，感谢大家的陪伴" width="1536" height="1024">
       <div class="summary-thanks">
         <span class="summary-heart" aria-hidden="true">谢谢大家<br>下次见 ♡</span>
         <span class="summary-paper" aria-hidden="true">和大家一起<br>收集了好多<br>闪闪发光的回忆</span>
@@ -88,11 +90,12 @@
           </dl>
         </div>
       </div>
-      <div id="live-waiting-chat"></div>
-      <div id="gift-banner" role="status" hidden>
-        <span id="gift-banner-art" class="gift-art" aria-hidden="true"></span>
-        <span class="gift-copy"><b id="gift-banner-source"></b><small id="gift-banner-name"></small></span>
-        <strong id="gift-banner-count"></strong>
+      <div id="live-waiting-chat" hidden>
+        <div id="gift-banner" role="status" hidden>
+          <span id="gift-banner-art" class="gift-art" aria-hidden="true"></span>
+          <span class="gift-copy"><b id="gift-banner-source"></b><small id="gift-banner-name"></small></span>
+          <strong id="gift-banner-count"></strong>
+        </div>
       </div>
     </div>
     <div class="live-panels">
@@ -155,6 +158,7 @@
         <span id="rarity" class="rarity" hidden></span>
         <strong id="card-name">妙脆角猫</strong>
       </div>
+      <button id="pack-outcome" type="button" aria-haspopup="dialog" hidden></button>
       <span id="live-rarity-sticker" aria-hidden="true" hidden></span>
       <img id="live-rare-cat" src="./assets/ui/live-r7/rare-cat.webp" alt="" aria-hidden="true">
       <ol id="slots" class="slots" aria-label="本包已揭卡牌">
@@ -167,7 +171,7 @@
     </section>
     <section id="live-shipment-display" class="live-shipment-display" aria-label="教学订单结果" hidden>
       <img id="shipment-pack-art" alt="">
-      <div><b>教学订单已发货</b><p id="shipment-copy"></p><button id="continue-live" type="button" class="primary" hidden>选择下一单</button></div>
+      <div><b>教学订单已发货</b><p id="shipment-copy"></p><div class="teaching-actions"><button id="review-live" type="button" class="quiet">下播回顾</button><button id="continue-live" type="button" class="primary" hidden>继续接单</button></div></div>
     </section>
     <section id="receipt" class="lesson receipt" aria-label="结算账本" hidden>
       <div class="receipt-ledger">
@@ -175,12 +179,16 @@
           <h2 id="receipt-title"></h2>
           <p class="kicker" id="receipt-kicker"></p>
         </header>
+        <p id="receipt-income" hidden></p>
         <dl id="receipt-rows"></dl>
-        <details id="receipt-details" hidden><summary>查看本场明细</summary><dl id="receipt-detail-rows"></dl></details>
+        <details id="receipt-details" hidden><summary>查看本场收支明细</summary><dl id="receipt-detail-rows"></dl>
+          <p>卡包成本已在进货时支付，仅用来计算净收益。</p>
+        </details>
       </div>
       <section id="receipt-highlights" class="receipt-highlights" aria-label="本场收益" hidden></section>
       <section id="receipt-cards" class="receipt-cards" aria-label="本场稀有卡与套组" hidden></section>
       <p class="muted" id="receipt-note"></p>
+      <button type="button" class="quiet" id="receipt-daily" hidden></button>
     </section>
     <section id="candidate-panel" class="lesson" aria-labelledby="candidate-title" hidden>
       <div class="candidate-heading">
@@ -207,7 +215,7 @@
     <dialog id="candidate-risk-dialog" class="market" aria-labelledby="candidate-risk-title">
       <header><h2 id="candidate-risk-title">成功率与风险</h2></header>
       <div id="candidate-risk-body"></div>
-      <form method="dialog" class="dialog-actions"><button class="quiet" type="submit" autofocus>返回挑战订单</button></form>
+      <form method="dialog" class="dialog-actions"><button class="quiet" type="submit" autofocus>返回选单</button></form>
     </dialog>
     <section class="controls" aria-label="直播操作">
       <section id="live-currency-info" class="panel live-currency-info">
@@ -290,6 +298,7 @@
       <div id="live-auto-anchor" hidden></div>
       <button id="restart-live" class="quiet" type="button" hidden>再来一场</button>
     </div>
+    <p id="home-hint" hidden></p>
     <nav class="home-nav" aria-label="局外功能">
       <button id="open-shop" class="room-tile tile-shop" type="button"><span>卡包商店</span></button>
       <button id="open-talents" class="room-tile tile-talents" type="button"><span>天赋树</span></button>
@@ -299,7 +308,8 @@
     </nav>
     <section id="free-session" class="lesson" hidden>
       <h2>自由拆卡</h2>
-      <p id="free-progress"></p>
+      <div><p id="free-progress"></p><p id="free-stock-note" hidden></p></div>
+      <button type="button" class="quiet" id="free-haul" hidden>本次收获</button>
       <button id="exit-free" type="button" class="quiet">退出自由拆卡</button>
     </section>
     <dialog id="home-check-in" class="market home-dialog" aria-labelledby="check-in-title">
@@ -345,6 +355,13 @@
       </div>
       <div id="odds-list" class="shop-list"></div>
     </dialog>
+    <dialog id="talent-info" class="market" aria-labelledby="talent-name">
+      <div class="market-header"><h2 id="talent-name"></h2>
+        <form method="dialog"><button class="quiet" type="submit" autofocus>关闭</button></form>
+      </div>
+      <p id="talent-effect"></p>
+      <p id="talent-conditions"></p>
+    </dialog>
     <dialog id="growth" class="market room-page" aria-labelledby="growth-title">
       <div class="market-header"><h2 id="growth-title"></h2>
         <form method="dialog"><button type="submit" class="quiet">关闭</button></form>
@@ -371,10 +388,17 @@
       <ol id="card-detail-copies" reversed></ol>
       <button id="card-detail-more" class="quiet" type="button" hidden>查看更早的藏品</button>
     </dialog>
+    <dialog id="shop-series-catalog" class="market" aria-labelledby="shop-catalog-title">
+      <div class="market-header"><h2 id="shop-catalog-title"></h2>
+        <form method="dialog"><button type="submit" class="quiet" autofocus>返回商店</button></form>
+      </div>
+      <p id="shop-catalog-rates"></p>
+      <div id="shop-catalog-cards" class="shop-catalog-cards" tabindex="0"></div>
+    </dialog>
     <dialog id="market" class="market room-page" data-room="shop" aria-labelledby="market-title">
       <div class="market-header">
-        <div class="shop-heading"><h2 id="market-title"><img src="./assets/ui/shop-neon-title.webp" alt="卡包商店"></h2><p id="market-balance"></p></div>
-        <img class="shop-mascot" src="./assets/ui/shop-mascot-sign.webp" alt="白猫举牌：收集美好的每一张卡片">
+        <div class="shop-heading"><h2 id="market-title"><img data-src="./assets/ui/shop-neon-title.webp" alt="卡包商店"></h2><p id="market-balance"></p></div>
+        <img class="shop-mascot" data-src="./assets/ui/shop-mascot-sign.webp" alt="白猫举牌：收集美好的每一张卡片">
         <form method="dialog"><button type="submit" class="quiet shop-close" aria-label="返回首页">返回</button></form>
       </div>
       <div id="market-list" class="shop-list"></div>

@@ -60,6 +60,13 @@ export function roomTab(label, active, activate) {
     button.setAttribute("aria-pressed", String(active));
     return button;
 }
+export function syncPageHud(dialog, profile) {
+    for (const key of ["wallet", "fans"]) {
+        const stat = dialog.querySelector(`[data-page-${key}]`);
+        if (stat)
+            stat.textContent = String(profile[key]);
+    }
+}
 export function installPageHud(dialog, showSettings) {
     const hud = document.createElement("div");
     hud.className = "page-hud";
@@ -67,7 +74,8 @@ export function installPageHud(dialog, showSettings) {
     const profile = element("profile").cloneNode(true);
     profile.querySelector("#coins")?.setAttribute("data-page-wallet", "");
     profile.querySelector("#fans")?.setAttribute("data-page-fans", "");
-    profile.querySelectorAll("small").forEach(item => item.remove());
+    host.querySelectorAll("#live-player-assets, .live-host-status, small").forEach(item => item.remove());
+    profile.querySelectorAll("small, .live-session-stat, .profile-stamina, .profile-stock, .live-balance-more").forEach(item => item.remove());
     profile.querySelectorAll("[id]").forEach(item => item.removeAttribute("id"));
     host.querySelectorAll("[id]").forEach(item => item.removeAttribute("id"));
     profile.removeAttribute("id");

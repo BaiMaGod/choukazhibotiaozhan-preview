@@ -26,7 +26,9 @@ export function teachingView(state) {
     const shipment = b?.shipment ?? null;
     const settlement = b?.settlement ?? null;
     const interactions = completed.map(pack => pack.interaction);
-    const currentAudience = pack?.interaction;
+    // A teaching pack already has its rolls at tear time. Keep the HUD on the
+    // last committed audience until the other results of this pack are public.
+    const currentAudience = interactions[interactions.length - 1];
     const audienceGiftMilli = interactions.reduce((sum, item) => sum + item.giftMilli, 0);
     const giftGrossMilli = audienceGiftMilli + (shipment?.giftMilli ?? 0);
     const naturalFans = interactions.reduce((sum, item) => sum + item.newFans, 0);

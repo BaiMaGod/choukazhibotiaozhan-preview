@@ -14,23 +14,28 @@ function viewerName(id, offset = 0) {
     const hash = Array.from(id).reduce((value, char) => Math.imul(value, 31) + char.charCodeAt(0) >>> 0, 0);
     return viewers[(hash + offset) % viewers.length];
 }
-function giftSource(event) {
-    return event.source === "viewer" ? viewerName(event.id) + (event.givers > 1 ? ` 等 ${event.givers} 人` : "")
-        : event.source === "customer" ? "订单客户" : "挑战奖励";
+function giftSource(event, compact = false) {
+    if (event.source !== "viewer")
+        return event.source === "customer" ? "订单客户" : "挑战奖励";
+    const viewer = viewerName(event.id);
+    if (event.givers === 1)
+        return viewer;
+    if (compact && event.count >= 10)
+        return `${event.givers} 位观众`;
+    return `${viewer}等${event.givers}人`;
 }
 function giftName(event) {
     return giftNames[event.face] ?? "礼物";
 }
-export function createLiveActivity(enabled) {
+export function createLiveActivity(enabled, effects) {
     const banner = element("gift-banner");
     let liveId = "";
     let lastIds = new Set();
     let queue = [];
-    let timer;
+    let lastPackId;
     let historyKey = "";
     function resetOverlay() {
-        window.clearTimeout(timer);
-        timer = undefined;
+        effects.clearGift();
         queue = [];
         banner.hidden = true;
     }
@@ -46,24 +51,15 @@ export function createLiveActivity(enabled) {
         }
         banner.dataset.tier = gift.face >= 50 ? "special" : "normal";
         banner.dataset.source = gift.source;
-        element("gift-banner-art").dataset.kind = gift.face === 1 ? "glasses" : "gift";
-        element("gift-banner-source").textContent = giftSource(gift);
+        element("gift-banner-art").dataset.kind = gift.face === 1 ? "shades"
+            : gift.face === 500 ? "castle" : gift.face === 50 ? "rocket" : "fish";
+        element("gift-banner-source").textContent = giftSource(gift, true);
         element("gift-banner-name").textContent = `${gift.source === "challenge" ? "获得" : "送出"} ${giftName(gift)}`;
         element("gift-banner-count").textContent = `×${gift.count}`;
         banner.hidden = false;
-        banner.getAnimations().forEach(animation => animation.cancel());
-        timer = window.setTimeout(animateNext, gift.face >= 50 ? 2550 : 1900);
-        const soft = document.querySelector(".shell")?.classList.contains("soft-light") ||
-            matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (!soft)
-            banner.animate([
-                { opacity: 0, transform: "translateX(14px) scale(.94)" },
-                { opacity: 1, transform: "translateX(0) scale(1)", offset: .15 },
-                { opacity: 1, transform: "translateX(0) scale(1)", offset: .87 },
-                { opacity: 0, transform: "translateY(-5px)" },
-            ], { duration: gift.face >= 50 ? 2550 : 1900, easing: "ease-out", fill: "both" });
+        effects.gift(banner, gift, animateNext);
     }
-    function renderHistory(events) {
+    function renderHistory(events, resumed) {
         const key = events.map(event => event.id).join("|");
         if (key === historyKey)
             return;
@@ -74,6 +70,8 @@ export function createLiveActivity(enabled) {
             const lines = chatLines[event.rarity];
             const messages = Array.from({ length: Math.min(event.count, 2) }, (_, index) => {
                 const row = document.createElement("li");
+                if (!resumed && !lastIds.has(event.id))
+                    row.className = "new-comment";
                 const name = document.createElement("b");
                 name.textContent = viewerName(event.id, index);
                 row.append(name, ` ${lines[(event.id.length + index) % lines.length]}`);
@@ -99,11 +97,21 @@ export function createLiveActivity(enabled) {
     }
     return {
         hide: resetOverlay,
-        update(id, events) {
+        update(id, events, settled) {
             const resumed = liveId !== id;
             liveId = id;
-            if (resumed)
+            if (resumed) {
                 resetOverlay();
+                effects.clear();
+            }
+            else if (settled?.id !== lastPackId) {
+                if (settled)
+                    effects.settle(settled.interaction);
+                else
+                    effects.clearPack();
+            }
+            lastPackId = settled?.id;
+            renderHistory(events, resumed);
             if (!resumed && enabled()) {
                 for (const event of events) {
                     if (event.kind !== "gift" || lastIds.has(event.id))
@@ -117,11 +125,10 @@ export function createLiveActivity(enabled) {
                     else
                         queue.push({ ...event });
                 }
-                if (timer === undefined && queue.length)
+                if (banner.hidden && queue.length)
                     animateNext();
             }
             lastIds = new Set(events.map(event => event.id));
-            renderHistory(events);
         },
     };
 }

@@ -15,7 +15,7 @@ export function createPouchView(host) {
     const mouth = part('prism-pouch-mouth', pouch);
     const foil = part('prism-strip', pouch);
     const hint = part('prism-grab-hint', pouch);
-    hint.textContent = '← 撕开封口 →';
+    hint.textContent = '按住这里，左右滑开';
     const count = matchMedia('(pointer: coarse)').matches ? 8 : 12;
     const segments = Array.from({ length: count }, () => {
         const el = part('prism-strip-segment', foil);

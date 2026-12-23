@@ -52,10 +52,13 @@ function setupInventory(stock) {
     const grid = element("prep-inventory");
     grid.replaceChildren(...rules.themes.map(theme => inventoryTile(theme, stock[theme.id])));
     const turn = element("prep-page-turn");
+    const page = text("span", "");
+    page.className = "prep-page-number";
+    turn.querySelector(".prep-page-number")?.remove();
+    turn.append(page);
     const atEnd = () => grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 1;
     function updateArrow(back) {
-        if (turn.dataset.back === String(back))
-            return;
+        page.textContent = back ? "2/2" : "1/2";
         turn.dataset.back = String(back);
         turn.setAttribute("aria-label", back ? "卡包库存一览，返回前四款" : "卡包库存一览，查看后续卡包");
     }
@@ -76,7 +79,7 @@ export function renderPrep({ stock, wallet, fans, stamina, tutorial }, settings)
     const total = totalStock(stock);
     const { max, spend } = rules.stamina;
     const lesson = `教学订单先拆 ${teachingRarities.length} 包，\n发货后就能下播啦！`;
-    const intro = tutorial ? lesson : "按订单和挑战拆包，\n没拆完的下次还能用！";
+    const intro = tutorial ? lesson : total === 1 ? "只剩 1 包，首轮会有\n能接的单，发货后下播。" : "按订单和挑战拆包，\n没拆完的下次还能用！";
     setupInventory(stock);
     const balance = () => showDetail("金币与粉丝", text("strong", `金币 ${wallet} · 粉丝 ${fans}`), text("p", "金币可以在卡包商店进货。积累粉丝可以解锁新卡包和天赋。"));
     for (const [id, label, amount] of [["prep-coins", "金币", wallet], ["prep-fans", "粉丝", fans]]) {
@@ -108,7 +111,10 @@ export function renderPrep({ stock, wallet, fans, stamina, tutorial }, settings)
         element("prep-remaining").textContent = !total ? "暂无库存" : tired ? "体力不足" : `开播后剩余 ${current - spend} 点`;
         element("prep-hint").textContent = !total ? "还没有卡包，\n先去卡包商店进货吧！"
             : tired ? "体力不足，\n等体力恢复后再开播吧！" : intro;
-        element("confirm-start").disabled = !total || tired;
+        const start = element("confirm-start");
+        start.disabled = !!total && tired;
+        start.value = total ? "start" : "shop";
+        start.textContent = total ? "确认开播" : "去补货";
     }
     syncStamina(stamina);
     return syncStamina;

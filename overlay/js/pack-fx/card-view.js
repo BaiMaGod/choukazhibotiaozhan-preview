@@ -10,6 +10,11 @@ function loadImage(url) {
     }
     return pending;
 }
+/** Decode the flat fallback and slot thumbnail during the rip instead of at landing. */
+export function warmCardFace(url) {
+    if (typeof Image !== "undefined")
+        void loadImage(url);
+}
 export function warmCardVisual(card) {
     if (typeof Image === 'undefined')
         return Promise.resolve(false);

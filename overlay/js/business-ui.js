@@ -3,7 +3,7 @@ import { element } from "./dom.js";
 import { confirmAction } from "./confirmation.js";
 import { rules } from "./generated-rules.js";
 import { themeFor } from "./order-rules.js";
-import { cardImage, packImage, roomButton, roomImage, roomTab, roomTabs, shopPackArt } from "./room-ui.js";
+import { cardImage, packImage, roomButton, roomImage, roomTab, roomTabs, shopPackArt, syncPageHud } from "./room-ui.js";
 import { describeTeachingReward } from "./teaching-rules.js";
 function targetCard(order) {
     const goal = order.challenge?.goal;
@@ -38,12 +38,13 @@ const shopLabels = ["晒太阳", "晚安电台", "河畔微风", "天空旅行",
 const shopIcons = ["✦", "☾", "❀", "♧", "✉", "✧", "❁"];
 const grades = ["N", "R", "SR", "SSR", "UR"];
 export function renderMarket(profile, busy, send) {
-    element("market-balance").textContent = `余额 ${profile.wallet} 金币 · 历史最高粉丝 ${profile.peakFans}`;
-    for (const [selector, value] of [["[data-page-wallet]", profile.wallet], ["[data-page-fans]", profile.fans]]) {
-        const stat = element("market").querySelector(selector);
-        if (stat)
-            stat.textContent = String(value);
+    if (!element("market").open && !Object.values(profile.stock).some(Boolean)) {
+        shopSelection = rules.starter.id;
+        shopFilter = undefined;
+        shopPage = 0;
     }
+    element("market-balance").textContent = `余额 ${profile.wallet} 金币 · 历史最高粉丝 ${profile.peakFans}`;
+    syncPageHud(element("market"), profile);
     const list = element("market-list");
     const render = () => {
         const tabs = roomTabs("商店主题");
@@ -110,7 +111,7 @@ export function renderMarket(profile, busy, send) {
             const name = document.createElement("strong");
             name.textContent = theme.name;
             const status = document.createElement("small");
-            status.textContent = locked ? `${theme.unlock_fans} 粉丝解锁` : `库存 ${profile.stock[theme.id]} 包`;
+            status.textContent = locked ? `还需 ${theme.unlock_fans - profile.peakFans} 粉丝` : `库存 ${profile.stock[theme.id]} 包`;
             const price = document.createElement("b");
             price.innerHTML = `<span class="shop-coin" aria-hidden="true"></span>${theme.cost}`;
             button.append(gallery, name, status, price);
@@ -119,8 +120,47 @@ export function renderMarket(profile, busy, send) {
         }
         const switcher = roomTabs("商店货架");
         switcher.classList.add("shop-page-switch");
-        if (!shopFilter) {
-            switcher.append(roomTab("‹ 1", shopPage === 0, () => { shopPage = 0; shopSelection = rules.themes[0].id; render(); }), roomTab("2 ›", shopPage === 1, () => { shopPage = 1; shopSelection = rules.themes[4].id; render(); }));
+        if (shopFilter) {
+            grid.classList.add("single-theme");
+            const item = items[0];
+            const owned = item.cards.filter(card => profile.owned?.[card.id]).length;
+            const stats = document.createElement("p");
+            stats.textContent = `拥有 ${profile.stock[item.id]} 包 · 已收藏 ${owned}/${item.cards.length} 种`;
+            grid.append(stats);
+        }
+        else {
+            const last = Math.ceil(rules.themes.length / 4) - 1;
+            const turn = (direction) => {
+                const page = shopPage + direction;
+                if (page < 0 || page > last)
+                    return;
+                shopPage = page;
+                shopSelection = rules.themes[page * 4].id;
+                render();
+            };
+            const prev = roomButton("‹", () => turn(-1));
+            const next = roomButton("›", () => turn(1));
+            prev.setAttribute("aria-label", "上一页商品");
+            next.setAttribute("aria-label", "下一页商品");
+            prev.disabled = shopPage === 0;
+            next.disabled = shopPage === last;
+            const status = document.createElement("span");
+            status.textContent = `${shopPage + 1}/${last + 1} 页`;
+            switcher.append(prev, status, next);
+            let origin;
+            grid.ontouchstart = event => { origin = event.touches.length === 1 ? event.touches[0] : undefined; };
+            grid.ontouchend = event => {
+                if (!origin)
+                    return;
+                const dx = event.changedTouches[0].clientX - origin.clientX;
+                const dy = event.changedTouches[0].clientY - origin.clientY;
+                origin = undefined;
+                if (Math.abs(dx) < 42 || Math.abs(dx) <= Math.abs(dy) * 1.4)
+                    return;
+                if (event.cancelable)
+                    event.preventDefault();
+                turn(dx < 0 ? 1 : -1);
+            };
         }
         const theme = themeFor(shopSelection) ?? rules.themes[0];
         const locked = profile.peakFans < theme.unlock_fans;
@@ -153,36 +193,40 @@ export function renderMarket(profile, busy, send) {
             rate.append(grade, amount);
             rates.append(rate);
         }
-        const catalog = document.createElement("details");
-        const catalogTitle = document.createElement("summary");
-        catalogTitle.innerHTML = '<span>♧ 概率详情</span><span>查看全部卡牌 ›</span>';
-        const cards = document.createElement("div");
-        cards.className = "shop-catalog-cards";
-        for (const card of theme.cards) {
-            const entry = document.createElement("figure");
-            const art = cardImage(card, "shop-catalog-art");
-            if (art)
-                entry.append(art);
-            const label = document.createElement("figcaption");
-            label.textContent = `${card.name} · ${card.rarity}`;
-            entry.append(label);
-            cards.append(entry);
-        }
-        catalog.append(catalogTitle, cards);
+        const catalog = element("shop-series-catalog");
+        const showCatalog = () => {
+            if (catalog.open)
+                return;
+            element("shop-catalog-title").textContent = title.textContent + "图鉴";
+            element("shop-catalog-rates").textContent = grades.map((grade, i) => `${grade} ${theme.bps[i] / 100}%`).join("　");
+            const cards = element("shop-catalog-cards");
+            cards.replaceChildren(...theme.cards.map(card => {
+                const entry = document.createElement("figure");
+                const art = cardImage(card, "shop-catalog-art");
+                if (art)
+                    entry.append(art);
+                const label = document.createElement("figcaption");
+                label.textContent = `${card.name} · ${card.rarity}`;
+                entry.append(label);
+                return entry;
+            }));
+            catalog.showModal();
+            cards.scrollTop = 0;
+        };
+        const catalogLink = (label, style) => {
+            const button = roomButton(label, showCatalog, style);
+            button.setAttribute("aria-haspopup", "dialog");
+            button.setAttribute("aria-controls", catalog.id);
+            return button;
+        };
         const oddsContent = document.createElement("div");
         oddsContent.className = "shop-odds-content";
         const heading = document.createElement("div");
         heading.className = "shop-detail-heading";
-        const catalogButton = roomButton("系列图鉴 ›", () => { catalog.open = !catalog.open; catalogButton.setAttribute("aria-expanded", String(catalog.open)); });
-        catalogButton.className = "shop-catalog-button";
-        catalogButton.setAttribute("aria-expanded", "false");
-        catalog.setAttribute("id", "shop-series-catalog");
-        catalogButton.setAttribute("aria-controls", "shop-series-catalog");
-        catalog.ontoggle = () => catalogButton.setAttribute("aria-expanded", String(catalog.open));
-        heading.append(title, catalogButton);
+        heading.append(title, catalogLink("系列图鉴 ›", "shop-catalog-button"));
         const inset = document.createElement("div");
         inset.className = "shop-probability-inset";
-        inset.append(catalog, rates);
+        inset.append(catalogLink("概率详情　查看全部卡牌 ›", "shop-rates-link"), rates);
         oddsContent.append(heading, oddsLabel, inset);
         if (illustration)
             detail.append(illustration);
@@ -202,7 +246,7 @@ export function renderMarket(profile, busy, send) {
             if (busy)
                 return "购买处理中";
             if (locked)
-                return `历史粉丝达到 ${theme.unlock_fans} 解锁`;
+                return `历史粉丝达到 ${theme.unlock_fans} 解锁 · 还差 ${theme.unlock_fans - profile.peakFans} 粉丝`;
             if (!Number.isSafeInteger(value) || value < 1)
                 return "请输入正整数";
             if (value > capacity)
@@ -257,7 +301,7 @@ export function renderMarket(profile, busy, send) {
         const controls = document.createElement("div");
         controls.className = "shop-quantity";
         const quantityLabel = document.createElement("label");
-        quantityLabel.textContent = "购买数量";
+        quantityLabel.textContent = `单价 ${theme.cost} 金币`;
         quantityLabel.htmlFor = "shop-quantity-input";
         quantity.id = "shop-quantity-input";
         controls.append(quantityLabel, less, quantity, more, max);
@@ -275,8 +319,16 @@ export function renderMarket(profile, busy, send) {
         };
         tabs.onscroll = updateThemeArrows;
         requestAnimationFrame(updateThemeArrows);
-        navigation.append(previousThemes, tabs, nextThemes, switcher);
-        list.replaceChildren(navigation, grid, detail, purchase);
+        navigation.append(previousThemes, tabs, nextThemes);
+        const shelves = document.createElement("section");
+        shelves.className = "shop-browser";
+        shelves.append(grid);
+        if (!shopFilter)
+            shelves.append(switcher);
+        list.replaceChildren(navigation, shelves, detail, purchase);
+        const selectedTab = tabs.querySelector('[aria-pressed="true"]');
+        if (selectedTab && shopFilter)
+            tabs.scrollLeft = selectedTab.offsetLeft - tabs.clientWidth / 2;
     };
     render();
 }
@@ -300,6 +352,7 @@ function candidateCard(order, available) {
     const row = document.createElement("article");
     row.dataset.order = order.id;
     row.dataset.available = String(available);
+    row.dataset.estimate = String(order.challenge?.without);
     const face = document.createElement("button");
     face.type = "button";
     face.className = "candidate-card";
@@ -334,7 +387,7 @@ function candidateCard(order, available) {
     const pack = document.createElement("span");
     pack.className = "candidate-pack";
     const name = themeFor(order.themeId).name;
-    pack.textContent = `${name.split("·").pop()} · 拆 ${order.quantity} 包`;
+    pack.textContent = `${name.split("·").pop()} · 拆${order.quantity}包`;
     const goal = document.createElement("strong");
     goal.className = "candidate-goal";
     goal.textContent = goalLabel(order) || "完成订单并发货";
@@ -342,16 +395,25 @@ function candidateCard(order, available) {
     terms.className = "candidate-terms";
     terms.append(order.selfOpen ? candidateMetric("卡牌", "归你") : candidateMetric("货款", order.payment, coinIcon, "金币"));
     if (order.challenge) {
-        const success = candidateMetric("成功", `×${order.challenge.glasses}`, giftIcon, "墨镜");
-        const failure = candidateMetric("失败", order.challenge.fine, fineIcon, "金币红包");
+        const odds = document.createElement("span");
+        odds.className = "candidate-odds";
+        const probability = order.challenge.without * 100;
+        const percent = probability > 99 && probability < 100 ? ">99" : probability > 0 && probability < 1 ? "<1" : String(Math.round(probability));
+        odds.textContent = `预计 ${percent}%`;
+        odds.title = "不用券的估算成功率";
+        banner.append(odds);
+        const success = candidateMetric("成功送", `${order.challenge.glasses}墨镜`, giftIcon, "");
+        const failure = candidateMetric("失败扣", `${order.challenge.fine}金币`, fineIcon, "");
         failure.classList.add("candidate-failure");
         terms.append(success, failure);
     }
     if (available < order.quantity) {
         const flag = document.createElement("span");
         flag.className = "candidate-stock-flag";
-        flag.textContent = `库存不足 · 余 ${available} 包`;
-        terms.append(flag);
+        flag.textContent = `需${order.quantity}包 · 余${available}包`;
+        pack.replaceChildren(flag);
+        pack.title = `${name}库存不足`;
+        pack.setAttribute("aria-label", `${name}库存不足，${flag.textContent}`);
     }
     body.append(banner, pack, goal, terms);
     face.append(body);
@@ -438,7 +500,23 @@ function installCandidateScrolling(list, previous, next) {
             finishDrag(event);
     };
 }
+// The new accept button occupies the same hit area as Ship. Let the previous tap sequence end.
+let shipping = false;
+let releaseShipment = 0;
+let syncCandidateAction;
+export function showShipment() {
+    shipping = true;
+    window.clearTimeout(releaseShipment);
+    // Start the interval on the first frame with the new controls, even after a slow save.
+    requestAnimationFrame(() => {
+        releaseShipment = window.setTimeout(() => {
+            shipping = false;
+            syncCandidateAction?.();
+        }, 800);
+    });
+}
 export function renderCandidates(profile, busy, send) {
+    syncCandidateAction = undefined;
     const { live } = profile;
     const panel = element("candidate-panel");
     panel.hidden = !live || !!live.report;
@@ -455,7 +533,9 @@ export function renderCandidates(profile, busy, send) {
     const orders = [...live.candidates].sort((a, b) => (b.challenge?.band ?? 0) - (a.challenge?.band ?? 0));
     const kept = sameLive && orders.find(order => order.id === selectedCandidate);
     const firstAvailable = orders.find(order => availableStock(profile, order.themeId) >= order.quantity);
-    const selected = kept || (sameLive && oldIndex >= 0 ? orders[Math.min(oldIndex, orders.length - 1)] : firstAvailable || orders[0]);
+    const neighbor = sameLive && oldIndex >= 0 ? orders[Math.min(oldIndex, orders.length - 1)] : undefined;
+    const selected = kept || (neighbor && availableStock(profile, neighbor.themeId) >= neighbor.quantity
+        ? neighbor : firstAvailable || orders[0]);
     selectedCandidate = selected?.id;
     candidateLiveId = live.id;
     const count = element("candidate-count");
@@ -473,7 +553,7 @@ export function renderCandidates(profile, busy, send) {
     const rows = orders.map(order => {
         const available = availableStock(profile, order.themeId);
         const row = previousRows.find(item => item.dataset.order === order.id);
-        return row?.dataset.available === String(available) ? row : candidateCard(order, available);
+        return row?.dataset.available === String(available) && row.dataset.estimate === String(order.challenge?.without) ? row : candidateCard(order, available);
     });
     function select(order) {
         selectedCandidate = order?.id;
@@ -484,9 +564,20 @@ export function renderCandidates(profile, busy, send) {
         if (!order)
             return;
         const enough = availableStock(profile, order.themeId) >= order.quantity;
-        accept.textContent = !enough ? "库存不足" : order.selfOpen ? "接挑战" : "接单";
-        accept.disabled = busy || !!live?.task || !enough;
-        accept.onclick = () => send({ type: "accept", revision: profile.revision, id: order.id });
+        syncCandidateAction = () => {
+            accept.textContent = shipping ? `已发货 +${live?.latestTask?.payment ?? 0}`
+                : !enough ? "库存不足" : order.selfOpen ? "接挑战" : "接单";
+            accept.disabled = shipping || busy || !!live?.task || !enough;
+        };
+        syncCandidateAction();
+        // A press begun during the disabled interval must not become a delayed acceptance.
+        let blockedPress = false;
+        accept.onpointerdown = () => { blockedPress = accept.disabled; };
+        accept.onclick = event => {
+            if (!shipping && !accept.disabled && (!event.detail || !blockedPress))
+                send({ type: "accept", revision: profile.revision, id: order.id });
+        };
+        remove.hidden = !firstAvailable;
         const fee = removalFee(order);
         remove.replaceChildren("移除", roomImage(coinIcon, "", "金币"), String(fee));
         const reason = orders.length <= 1 ? "至少保留一条挑战订单" : profile.wallet < fee ? `余额少 ${fee - profile.wallet} 金币` : "";
@@ -494,7 +585,7 @@ export function renderCandidates(profile, busy, send) {
         remove.setAttribute("aria-label", `移除，${fee} 金币${reason ? `，${reason}` : ""}`);
         remove.disabled = busy || sealed || !!reason;
         remove.onclick = async () => {
-            if (await confirmAction("移除挑战订单", `发 ${fee} 金币红包移除这条候选？`, "发红包并移除")) {
+            if (await confirmAction("移除挑战订单", `发 ${fee} 金币红包移除此单？移除不会补单。`, "发红包并移除")) {
                 send({ type: "remove", revision: profile.revision, id: order.id, seed: crypto.getRandomValues(new Uint32Array(1))[0] });
             }
         };

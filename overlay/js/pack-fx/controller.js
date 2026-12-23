@@ -87,8 +87,12 @@ export function createPrismPresentation(table, options = {}) {
             const t = Math.max(0, openingAge - .08);
             fall = t * height * .65 + t * t * height * 2;
         }
-        const packWidth = pouch?.el.offsetWidth ?? width * .45, packHeight = pouch?.el.offsetHeight ?? height * .8;
-        const shape = pouch?.render(progress.x, zAngle.x, xAngle.x, lowMotion ? 0 : time, fall);
+        // The pouch and its particle canvas are hidden while the five card actors fly.
+        // Keep the flight clock, but skip foil geometry, CSS writes and hidden canvas work.
+        const pouchVisible = !root.hidden;
+        const packWidth = pouchVisible ? pouch?.el.offsetWidth ?? width * .45 : 0;
+        const packHeight = pouchVisible ? pouch?.el.offsetHeight ?? height * .8 : 0;
+        const shape = pouchVisible ? pouch?.render(progress.x, zAngle.x, xAngle.x, lowMotion ? 0 : time, fall) : undefined;
         const mouth = opening ? pouch?.mouth.getBoundingClientRect() : undefined;
         const particleOrigin = mouth && root.getBoundingClientRect();
         let mouthVisibility = 1;
@@ -120,9 +124,15 @@ export function createPrismPresentation(table, options = {}) {
                     if (actor.landing && actor.animation)
                         rarityFx.update(actor.pose, clamp(Number(actor.animation.currentTime ?? 0) / (actor.duration ?? 1), 0, 1));
                     actor.el.style.transform = poseTransform(actor.pose);
-                    actor.el.dataset.side = Math.cos(actor.pose.ry * Math.PI / 180) > 0 ? 'front' : 'back';
+                    const side = Math.cos(actor.pose.ry * Math.PI / 180) > 0 ? 'front' : 'back';
+                    if (actor.el.dataset.side !== side)
+                        actor.el.dataset.side = side;
                     actor.el.style.zIndex = actor.landing ? '300' : String(100 + Math.round(actor.pose.z));
                 }
+        }
+        if (!pouchVisible && (phase === 'awaiting' || phase === 'revealing')) {
+            start();
+            return;
         }
         const dp = Math.max(0, progress.x - previousProgress);
         previousProgress = progress.x;
@@ -416,8 +426,15 @@ export function createPrismPresentation(table, options = {}) {
             cue.className = 'prism-cue';
             stage.append(cue);
             const cueAnimation = animate(cue, [{ opacity: 0 }, { opacity: 0 }], reduced() ? 0 : (actor.show ? (actor.show.windup + actor.show.flip * .7) * 1000 : legacyDuration * .28) / playbackRate);
-            void cueAnimation.finished.then(() => { if (epoch !== current)
-                return; table.dataset.fxReveal = 'front'; options.onSound?.('reveal', rarity); actor.el.classList.add('prism-front-visible'); }).catch(() => { }).finally(() => cue.remove());
+            void cueAnimation.finished.then(() => {
+                if (epoch !== current)
+                    return;
+                table.dataset.fxReveal = 'front';
+                actor.el.classList.add('prism-front-visible');
+                options.onSound?.('reveal', rarity);
+                if (slot && !reduced())
+                    options.onFlip?.(actor.el, rarity, (actor.duration ?? 0) - Number(a.currentTime ?? 0), slot);
+            }, () => { }).finally(() => cue.remove());
             void a.finished.then(() => {
                 if (epoch !== current)
                     return;
