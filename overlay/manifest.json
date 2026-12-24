@@ -1,5 +1,5 @@
 {
-  "source_commit": "1bd7e8320760ad90dbf5b0261dba530bccc9844f",
+  "source_commit": "19e5dfe28c848b556f701eb1e8abebe428fe4345",
   "files": {
     "PRISM-LICENSE.txt": "03fbba168057f4c3a78945985d0e62fa701e6056c486b668a721abf7f6658b64",
     "CARD-PACK-ANIMATIONS-LICENSE.txt": "cbb791bcd2a185e22f7470681cedc0a2696c81a3736ea50e2c78b8b9f6f24d35",
@@ -11,20 +11,20 @@
     "room.css": "5495b75384bf5b6b66b6084098a91b486596daba8cf83c84c4173bbaf349a38b",
     "live-play.css": "17f7163a02721fb70ee94d3c041da22afc30edc65433806bc6209fa46006adb4",
     "style.css": "54f16d95b92aa1817e719cde714f8564c3d5e7d8b8239c693d3f1b0f895c95e8",
-    "index.html": "157b18e4dc90b7f46f9fb8d273050b2f98ceb76432210680503ff6e31573481b",
+    "index.html": "6c2ac2ec800ab9a909be715ca5df72ea85a4fdfff0ac9a7f2c38c55dbbff9dfb",
     "live-restoration.css": "a14f58b6a69d29fcc56558307c37c622f185a2fbdb4d2d47a4adbfb0aefbc951",
     "show-review.html": "3654bc403d8c137f381c2df9b8d3999b7c1d120e617813ef05e25a7ca55d8388",
     "REACT-CARDS-OPENING-LICENSE.txt": "71b72dd29b25ec63c279b8a8f00d0aa46510729efbb3da7e9866423b2c266a1b",
     "js/audience-events.js": "d5004626554e9805c2fff8fae22a54a83ad5f5000ca9e5a5315d923552026ca9",
     "js/teaching-rules.js": "9061c8de6a2b223c5042f9e4e588f5f4388b547824bd1e5f4b1195aeebcfd0f3",
     "js/live-layout.js": "cf4746908b4e1e98ba0d4774990635a8eed3268b7a66a1a8fd22ae4565d4fba5",
-    "js/main.js": "0f477d9ad9ae3a881668ef678ae46ecf2566bb83c74a286c0312fba5babad506",
+    "js/main.js": "cb0ef32b37c1ca3cafeb017e3671587121ef32b8db8175443d013b4534483a9b",
     "js/challenges.js": "0fa34c2fdec34e24398d23c0dd4b855887ffbdd5b37cf4cb277717e1f49c11f8",
     "js/confirmation.js": "482fd5b55e94bbd45de59f11f54bc1c1be54ac95988b4ba115f2a067eadf9701",
     "js/live-activity-ui.js": "53d83d356f7ec35d4dabd0d6cbe6634f986afd94a7e193dccff1880d6381eaec",
     "js/business-ui.js": "d9eae818fe494a4b625af2ce0343e2446df060b7d8b16e1965fda079487dcdba",
     "js/teaching.js": "5fd0693f5ea64a8cb00d5781eac4c69116e4f484edaf0fcf086e5b9449ae561f",
-    "js/business.js": "4055319cd47bb29cb5a54767282d5f9107c5af6fde8f07ae7d60c03ec45817f5",
+    "js/business.js": "fa4efb47366aee2dc393dc7e4edd982467e43112340a6576f86fddf5e0488b76",
     "js/pack-presentation.js": "a0ce379d5305bf521a1f1766e6535998391b599a848e289fcb1e393dcc5a6fcc",
     "libs/gsap.min.js": "96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6",
     "js/pack-fx/particles.js": "a5f6bb9b7c797bdb954f8ae53f4d5bd620f57ba889aacfa06521eeb3594692e7",
@@ -285,6 +285,9 @@
     "usability.css": "b4c10843fa3e272291f0507f9469c1b878f0fabdd8053cba6dcea73a557e75c0",
     "js/live-rewards.js": "e865b67171a473613c0e57631469df586bf70d31ff883ed57a763288abfda2fb",
     "js/order-rules.js": "417304ddb9acaf6b607d400ac3094f156842f5993d964ee54eade7ee326662ec",
-    "assets/ui/live-gifts.svg": "16025ba2cad660214ecbe4a8e4f3b623d5beb2bcbdb480e6f5985bd2acbe143e"
+    "assets/ui/live-gifts.svg": "16025ba2cad660214ecbe4a8e4f3b623d5beb2bcbdb480e6f5985bd2acbe143e",
+    "packet-scene.css": "a34ffb08648de5135b3795b8bc23ad56d5503db8ffa635f29b3b2ba66bba3cdc",
+    "js/packet-scene.js": "8db32b93a0db5f7f77f67beaf78c9c502d15f62a5dfae4a4d765f620fb467836",
+    "assets/ui/lucky-packet.svg": "fde3e4291454031ba1ff05ae3b63a30ea60dd78a91bac22cb94a2b4303da0c27"
   }
 }

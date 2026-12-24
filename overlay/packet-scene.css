@@ -1,0 +1,115 @@
+/* The foreground is in portrait game units, with the packet centred above the table. */
+dialog#packet-scene {
+    position: fixed; inset: 0; margin: auto; width: 100%; height: 100%;
+    max-width: none; max-height: none; padding: 0; border: 0; border-radius: 0;
+    background: transparent; overflow: hidden; color: #fff2ba; box-shadow: none;
+    font-size: min(1vw, .555dvh, 9.41px); text-align: center; font-weight: 800;
+    user-select: none; touch-action: manipulation;
+}
+#packet-scene::backdrop {
+    background: radial-gradient(ellipse closest-side, #3c071cd9, #300919c7 74%, #2309199e);
+    backdrop-filter: blur(2px);
+}
+#packet-scene[data-mode=short]::backdrop {
+    background: radial-gradient(ellipse closest-side,#1a0f29de,#180e26da 76%,#130a21bd);
+}
+#packet-scene .rp-stage {
+    position: absolute; inset: 0; margin: auto; width: 100em; height: 140em;
+    text-shadow: 0 .28em .55em #240519; white-space: nowrap;
+}
+.rp-art { position: absolute; top: 55em; left: 50em; width: 0; height: 0; }
+.rp-art > div { position: absolute; translate: -50% -50%; }
+.rp-halo {
+    width: 103em; height: 96em; border-radius: 50%;
+    background: radial-gradient(closest-side, #fff5a5 3%, #ff8c2bba 30%, #ff26601a 66%, transparent),
+        repeating-conic-gradient(#ffb83850 0deg, #ff975900 5deg 14deg, #ffe06077 18deg, transparent 21deg 29deg);
+    mask-image: radial-gradient(closest-side, #000 24%,transparent 94%);
+}
+[data-mode=short] .rp-halo { filter: hue-rotate(238deg) saturate(.6); }
+.rp-ring {
+    width: 48em; height: 48em; border-radius: 50%; border: .5em solid #ffe6a6;
+    box-shadow: 0 0 3em #ffa929, inset 0 0 1em #ffbc47; opacity: 0;
+}
+[data-mode=short] .rp-ring { border-color: #ffc7e4; box-shadow: 0 0 2em #f68ddd; }
+.rp-body {
+    width: 32em; height: 39.2em;
+    filter: drop-shadow(0 2em 1.6em #3c031b99) drop-shadow(0 0 2em #ffb32d);
+}
+.rp-half {
+    position: absolute; inset: 0;
+    background: url('./assets/ui/lucky-packet.svg') center / contain no-repeat;
+}
+.rp-half.right { display: none; }
+[data-mode=short] .rp-body { filter: saturate(.52) brightness(.83); }
+[data-mode=short] .rp-half.left {
+    clip-path: polygon(0 0, 56% 0, 42% 32%, 55% 39%, 39% 62%, 53% 66%, 38% 100%, 0 100%);
+    transform: translate(-13%,5%) rotate(-12deg);
+}
+[data-mode=short] .rp-half.right {
+    display: block; clip-path: polygon(56% 0,100% 0,100% 100%,38% 100%,53% 66%,39% 62%,55% 39%,42% 32%);
+    transform: translate(13%,5%) rotate(12deg);
+}
+.rp-star { width: 5em; height: 5em; background: url('./assets/ui/live-orders/star.webp') center / contain no-repeat; }
+.rp-shard { width: 3em; height: 5em; background: linear-gradient(40deg,#ec315a 56%,#ffcd7c 60%); clip-path: polygon(0 0,100% 23%,60% 100%); }
+.rp-coin {
+    width: 6em; height: 6em; border-radius: 50%; box-sizing: border-box; border: .55em solid #ffe379;
+    background: radial-gradient(ellipse 32% 46%,#ffed88 86%,#cc6810 95%);
+    box-shadow: 0 .52em #b74710, 0 0 2.2em #ffad28;
+}
+.rp-debit {
+    font-size: 5.5em; color: #fff5cf; font-variant-numeric: tabular-nums;
+    text-shadow: 0 .08em #aa1925, 0 0 .38em #ff5000;
+}
+.rp-details.compact { flex-direction: column; gap: 0; top: 98em; }
+.rp-mini {
+    width: 9.6em; height: 12em; background: url('./assets/ui/lucky-packet.svg') center / contain no-repeat;
+    filter: drop-shadow(0 0 .8em #ffc24d);
+}
+.rp-title {
+    position: absolute; width: 100%; top: 1.42em; left: 0;
+    display: flex; align-items: center; justify-content: center; gap: .36em;
+    font-size: 8.6em; line-height: 1.24; letter-spacing: .08em;
+    color: #fff2c0; text-shadow: 0 .06em #b33114,0 .12em .08em #591125,0 0 .43em #fa5343;
+    -webkit-text-stroke: .055em #ffe8b3; paint-order: stroke fill;
+}
+.rp-title::before,.rp-title::after {
+    content: ""; width: 1.98em; height: .48em;
+    background: linear-gradient(90deg,transparent,#ffcc79 70%,#fff9bf);
+    clip-path: polygon(0 42%,74% 42%,86% 0,100% 50%,86% 100%,74% 58%,0 58%);
+}
+.rp-title::after { transform: scaleX(-1); }
+[data-mode=short] .rp-title { color: #ffe2e7; text-shadow: 0 .06em #b03a5f,0 .12em .08em #4e163d,0 0 .38em #e93374; }
+.rp-amount {
+    position: absolute; top: 19em; left: 1%; width: 98%; display: flex;
+    align-items: center; justify-content: center; gap: .65em; height: 3.42em;
+    background: linear-gradient(90deg, transparent, #71112cdb 17%, #490a22fc 50%,#84142ddb 83%,transparent);
+    font-size: 4.28em; color: #fff5e3;
+}
+.rp-amount::before,.rp-amount::after {
+    content: ""; position: absolute; inset: 0 5% auto; height: .07em;
+    background: linear-gradient(90deg,transparent,#ffb245 21%,#fff7c2 50%,#ffa451 79%,transparent);
+}
+.rp-amount::after { top: auto; bottom: 0; }
+.rp-number { font-size: 1.32em; color: #ffdf74; text-shadow: 0 .075em #b7460b,0 0 .45em #ff4b15; }
+[data-mode=short] .rp-amount { background: linear-gradient(90deg,transparent,#651d3ff5 18%,#481531 80%,transparent); }
+[data-mode=short] .rp-number { color: #ffb6b4; text-shadow: 0 .07em #982236; }
+.rp-details {
+    position: absolute; top: 101em; left: 0; width: 100%; display: flex; align-items: center; justify-content: center; gap: 4em;
+}
+.rp-reply {
+    position: absolute; left: 9%; top: 0; padding: .44em 1em .44em 2.25em; border-radius: 2em;
+    border: .065em solid #ffca7d; background: #53182dea url('./assets/ui/lucky-packet.svg') .68em center / 1em auto no-repeat;
+    font-size: 3.45em; line-height: 1.25; box-shadow: 0 .42em 1em #34051770; color: #ffefd1;
+}
+.rp-reply:nth-child(2) { left: auto; right: 8%; top: 1.12em; background-color: #652041; }
+.rp-reply:nth-child(3) { left: 21%; top: 2.68em; }
+.rp-refund,.rp-loss { font-size: 3.5em; line-height: 1.8; padding-left: 1.95em; color: #fff6e6; }
+.rp-refund { background: url('./assets/ui/summary-metric-gift-v2.webp') left center / 1.72em auto no-repeat; }
+.rp-loss { background: url('./assets/ui/summary-metric-fans-v2.webp') left center / 1.72em auto no-repeat; color: #ffbdd4; }
+.rp-end { position: absolute; top: 27.3em; width: 100%; font-size: 4.2em; letter-spacing: .12em; color: #ffadc4; }
+#packet-scene button {
+    position: absolute; bottom: -.7em; left: 50%; transform: translateX(-50%); margin: 0;
+    font-size: max(12px, 3.32em); font-weight: 600; border-radius: 2em; padding: .5em 1.6em;
+    color: #ffe1bd; background: #1d0d1abf; border: 1px solid #f9c88c77;
+    min-height: 36px; box-shadow: none; text-shadow: none; cursor: pointer;
+}

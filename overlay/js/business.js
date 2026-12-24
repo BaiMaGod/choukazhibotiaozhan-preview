@@ -156,6 +156,7 @@ function settleChallenge(profile, live, task, seed) {
         return [{ ...profile, wallet: profile.wallet - result.fine }, { ...live, challengeResult: result }];
     }
     result.lostFans = Math.min(profile.fans, Math.max(5, Math.ceil(profile.fans * .05)) + 2 * order.quantity);
+    result.shortfall = contract.fine - profile.wallet;
     result.refundedMilli = live.grossMilli;
     return [{ ...profile, fans: profile.fans - result.lostFans },
         { ...live, grossMilli: 0, challengeResult: result, candidates: [], report: { giftNet: 0 } }];
@@ -604,6 +605,8 @@ export function validateBusiness(state) {
         throw new Error("本场账单记录无法读取，已保留原记录。");
     }
     if (!live || typeof live.id !== "string" || !validStock(live.startingStock) ||
+        (live.challengeResult?.shortfall !== undefined && (!isUnsigned(live.challengeResult.shortfall) ||
+            !live.challengeResult.shortfall || live.challengeResult.success || live.challengeResult.fine !== 0 || !live.report)) ||
         (live.challengeOrdersOnly !== undefined && live.challengeOrdersOnly !== true) ||
         (live.heatExact !== undefined && !/^\d+$/.test(live.heatExact)) ||
         !rules.themes.every(theme => b.stock[theme.id] <= live.startingStock[theme.id]) ||

@@ -26,6 +26,7 @@ import { renderLiveStock, renderLiveItems, rewardIcon } from "./live-backpack.js
 import { renderLiveLedger } from "./live-ledger.js";
 import { glassesEvent, packEvents } from "./audience-events.js";
 import { createLiveActivity } from "./live-activity-ui.js";
+import { packetOutcome, showPacketScene } from "./packet-scene.js";
 import { createLiveRewardEffects, rewardNumber } from "./live-rewards.js";
 const shell = document.querySelector(".shell");
 const liveDrawer = installLiveDrawer(shell, () => scheduleAuto());
@@ -993,7 +994,8 @@ async function commitTeaching(action) {
     gesture.dataset.enabled = "false";
     errorPanel.hidden = true;
     const previous = currentGamePack();
-    const previousShipped = teaching.business?.live?.shipped;
+    const previousLive = teaching.business?.live;
+    const previousShipped = previousLive?.shipped;
     const previousLiveId = teaching.business?.live?.id ?? teaching.broadcast?.id;
     clearTimeout(autoTimer);
     const previousGiftCount = teaching.business?.live?.giftCount ?? teachingView(teaching).giftCount;
@@ -1016,14 +1018,35 @@ async function commitTeaching(action) {
         return;
     }
     const current = currentGamePack();
+    const profile = teaching.business;
+    if (ready && action?.type === "business" && action.command.type === "ship-order" && profile?.live &&
+        profile.live.id === previousLiveId) {
+        const failure = packetOutcome(previousLive, profile.live);
+        if (failure) {
+            // Payment has already committed. Hold the live backdrop until the
+            // animation ends or is dismissed, even when this was the last pack.
+            liveActivity.hide();
+            liveRewards.clear();
+            if (profile.live.report) {
+                for (const name of ["summary", "summary-ledger-v2", "summary-note-v2", "summary-thanks-v2"]) {
+                    const art = new Image();
+                    art.src = "./assets/ui/" + name + ".webp";
+                    void art.decode().catch(() => { });
+                }
+            }
+            try {
+                await showPacketScene(failure, settings.reduceFlash);
+            }
+            catch (error) {
+                console.warn("红包演出已跳过", error);
+            }
+        }
+        if (!profile.live.report && profile.live.shipped !== previousShipped)
+            showShipment();
+    }
     busy = false;
     if (!ready)
         return;
-    const profile = teaching.business;
-    if (action?.type === "business" && action.command.type === "ship-order" && profile?.live &&
-        profile.live.id === previousLiveId && !profile.live.report && profile.live.shipped !== previousShipped) {
-        showShipment();
-    }
     const event = action?.type === "business" ? action.command : action;
     const revealed = event?.type === "reveal" || event?.type === "reveal-order-card" || event?.type === "reveal-free";
     const rarity = revealed && current?.id === previous?.id && current?.revealed !== previous?.revealed
@@ -1901,9 +1924,11 @@ function renderBusiness(profile) {
         const outcome = live.challengeResult;
         const forced = !!outcome && !outcome.success && !outcome.fine;
         shell.dataset.settlement = forced ? "forced" : "normal";
-        element("receipt-kicker").textContent = forced ? "本场收益已结算" : "感谢大家陪伴，今天的直播到这里啦！";
-        if (forced)
+        element("receipt-kicker").textContent = forced ? (outcome.shortfall ? `红包还差 ${outcome.shortfall} 金币，未扣款` : "红包未发出，未扣款") : "感谢大家陪伴，今天的直播到这里啦！";
+        if (forced) {
             element("scene-title").textContent = "本场直播\n已结束";
+            element("scene-subtitle").textContent = outcome.shortfall ? `红包还差 ${outcome.shortfall} 金币` : "红包未发出";
+        }
         element("receipt-title").textContent = forced ? "红包不足 · 强制下播" : "直播结算";
         const fanChange = profile.fans - live.openingFans;
         const rare = recentRareCards(live.featuredCards ?? []);
@@ -1920,6 +1945,7 @@ function renderBusiness(profile) {
             ["挑战失败红包", known ? `${income.fine ? "−" : ""}${income.fine} 金币` : "记录不全"],
             ["移除订单红包", `${live.removedGold ? "−" : ""}${live.removedGold} 金币`],
             ["礼物分成到账", `+${live.report.giftNet} 金币`],
+            ...(forced && outcome?.shortfall ? [["红包缺口", outcome.shortfall + " 金币"]] : []),
             ...(forced && outcome ? [["退回礼物", gold(outcome.refundedMilli)], ["流失粉丝", String(outcome.lostFans)]] : []),
         ]);
         renderReceiptHighlights([
@@ -2258,7 +2284,7 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("popstate", () => {
     if (!ready || isDemo)
         return;
-    const dialog = [document.querySelector("#action-confirm"), cardDetails, archiveMenu, settingsMenu, oddsMenu, shopCatalog, talentInfo, growth, market, prepDetail, startConfirm, checkInMenu, dailyMenu, homeBenefits, liveDrawer.dialog].find(item => item?.open);
+    const dialog = [document.querySelector("#packet-scene"), document.querySelector("#action-confirm"), cardDetails, archiveMenu, settingsMenu, oddsMenu, shopCatalog, talentInfo, growth, market, prepDetail, startConfirm, checkInMenu, dailyMenu, homeBenefits, liveDrawer.dialog].find(item => item?.open);
     if (!dialog && !(liveRunning() || teaching.business?.free))
         return;
     if (!history.state?.ssrLive)
